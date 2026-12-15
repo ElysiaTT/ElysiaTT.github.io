@@ -7,11 +7,11 @@
       name="description"
       content="Zhiheng Tian is a computer science undergraduate and researcher working on embodied AI, 3D vision, robot learning, and multimodal agents."
     />
-    <meta name="theme-color" content="#f2f0e9" />
+    <meta name="theme-color" content="#fcfbf8" />
     <meta property="og:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       property="og:description"
-      content="Researching intelligent systems that see, reason, and act."
+      content="Computer science at HUST. I work on robot learning, 3D vision, and multimodal agents."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://elysiatt.github.io/" />
@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       name="twitter:description"
-      content="Researching intelligent systems that see, reason, and act."
+      content="Computer science at HUST. I work on robot learning, 3D vision, and multimodal agents."
     />
     <meta
       name="twitter:image"
@@ -33,9 +33,7 @@
     <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="assets/portrait.jpg" />
-    <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="styles.css" />
-    <script src="script.js" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -62,402 +60,86 @@
     }
     </script>
   </head>
-  <body>
-    <div class="page-progress" aria-hidden="true"><span></span></div>
-
-    <header class="site-header" data-header>
-      <a class="brand" href="#top" aria-label="Zhiheng Tian, back to top">
-        <span class="brand-mark">ZT</span>
-        <span class="brand-copy">
-          <strong>Zhiheng Tian</strong>
-          <small>Researcher &amp; Builder</small>
-        </span>
-      </a>
-
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="sr-only">Toggle navigation</span>
-        <span></span><span></span>
-      </button>
-
-      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
-        <a class="nav-cta" href="assets/Zhiheng_Tian_CV.pdf" target="_blank" rel="noopener noreferrer">Résumé ↗</a>
+  <body id="top">
+    <header id="about">
+      <img src="assets/profile-photo.webp" width="176" height="220" alt="Zhiheng Tian" />
+      <h1>Zhiheng Tian</h1>
+      <p>I’m a computer science undergraduate at Huazhong University of Science and Technology (HUST) in Wuhan, where I lead the AI group at <a href="https://hustunique.com/">Unique Studio</a>.</p>
+      <p>I’m interested in how robots use 3D vision to decide what to do next. At Nanjing Zhenshi Technology, I work on getting a robot arm to follow instructions using two cameras and the π0.5 model.</p>
+      <nav aria-label="Contact and profiles">
+        <a href="mailto:u202315600@hust.edu.cn">Email</a>
+        <a href="assets/Zhiheng_Tian_CV.pdf">CV</a>
+        <a href="https://scholar.google.com/citations?hl=zh-CN&amp;user=Gzg83AUAAAAJ&amp;view_op=list_works">Google Scholar</a>
+        <a href="https://github.com/ElysiaTT">GitHub</a>
+        <a href="https://orcid.org/0009-0008-2948-9563">ORCID</a>
       </nav>
     </header>
-
-    <main id="top">
-      <section class="hero shell" aria-labelledby="hero-title">
-        <div class="hero-copy reveal">
-          <p class="eyebrow"><span></span> Wuhan, China · Open to research collaborations</p>
-          <h1 id="hero-title">
-            Building intelligent systems that
-            <em>see, reason, and act.</em>
-          </h1>
-          <p class="hero-intro">
-            Hi, I’m Zhiheng, a Computer Science undergraduate at HUST and AI Group Leader at
-            Unique Studio. I work across embodied AI, 3D vision, robot learning, and multimodal
-            agents—connecting strong perception with purposeful action.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="mailto:u202315600@hust.edu.cn">
-              Get in touch <span>↗</span>
-            </a>
-            <a class="button button-secondary" href="https://github.com/ElysiaTT" target="_blank" rel="noreferrer">
-              GitHub <span>↗</span>
-            </a>
-            <a class="text-link" href="#work">Explore my work <span>↓</span></a>
-          </div>
-        </div>
-
-        <div class="hero-visual reveal" style="--delay: 120ms">
-          <div class="portrait-stage">
-            <div class="profile-frame">
-              <img
-                src="assets/profile-photo.webp"
-                alt="Portrait of Zhiheng Tian by an illuminated bridge at night"
-                width="1122"
-                height="1402"
-                loading="eager"
-                fetchpriority="high"
-              />
-            </div>
-            <div class="gyro-emblem" aria-label="Animated gyroscope research emblem">
-              <div class="orbit orbit-one" aria-hidden="true"></div>
-              <div class="orbit orbit-two" aria-hidden="true"></div>
-              <div class="gyro-frame">
-                <img
-                  src="assets/portrait.jpg"
-                  alt="Gyroscope emblem"
-                  width="189"
-                  height="189"
-                />
-              </div>
-            </div>
-            <p class="portrait-label"><span>01</span> Zhiheng Tian · Researcher</p>
-          </div>
-        </div>
-
-        <dl class="hero-facts reveal" style="--delay: 180ms">
-          <div>
-            <dt>Current</dt>
-            <dd>B.E. Computer Science<br />HUST · 2023–Present</dd>
-          </div>
-          <div>
-            <dt>Focus</dt>
-            <dd>Embodied AI<br />3D Vision · VLA</dd>
-          </div>
-          <div>
-            <dt>Latest</dt>
-            <dd>Paper2Rebuttal<br />ACL 2026 Main</dd>
-          </div>
-          <div>
-            <dt>Elsewhere</dt>
-            <dd>
-              <a href="https://scholar.google.com/citations?hl=zh-CN&user=Gzg83AUAAAAJ&view_op=list_works" target="_blank" rel="noreferrer">Scholar ↗</a>
-              <a href="https://orcid.org/0009-0008-2948-9563" target="_blank" rel="noreferrer">ORCID ↗</a>
-            </dd>
-          </div>
-        </dl>
+    <main>
+      <section id="work">
+        <h2>Publications</h2>
+        <article>
+          <h3><a href="https://arxiv.org/abs/2601.14171">Paper2Rebuttal: A Multi-Agent Framework for Transparent Author Response Assistance</a></h3>
+          <small>ACL 2026 · Main Conference · Co-first author</small>
+          <p>We built a tool that breaks a review into individual claims and finds evidence for each reply. Authors can trace a suggested response back to their paper or the cited literature.</p>
+          <nav aria-label="Paper2Rebuttal resources">
+            <a href="https://arxiv.org/abs/2601.14171">Paper</a>
+            <a href="https://mqleet.github.io/Paper2Rebuttal_ProjectPage/">Project page</a>
+            <a href="https://github.com/AutoLab-SAI-SJTU/Paper2Rebuttal">Code</a>
+          </nav>
+        </article>
       </section>
-
-      <section class="section shell" id="about" aria-labelledby="about-title">
-        <div class="section-heading reveal">
-          <p class="section-index">01 / About</p>
-          <h2 id="about-title">Research grounded in<br /><em>the physical world.</em></h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-statement reveal">
-            <p>
-              My research explores how embodied agents can perceive and make decisions in
-              dynamic, complex environments. Inspired by the high-level workflow paradigm of
-              LLMs, I’m especially interested in end-to-end VLA models and world-model
-              architectures grounded in 3D spatial representations.
-            </p>
-            <p>
-              I enjoy moving between research and engineering—from designing perception
-              algorithms and benchmarks to deploying robot policies in real systems.
-            </p>
-          </div>
-
-          <div class="focus-list reveal" style="--delay: 100ms">
-            <article>
-              <span class="focus-number">01</span>
-              <div>
-                <h3>Embodied AI &amp; Robot Learning</h3>
-                <p>Vision-language-action models, active perception, world models, and policy deployment.</p>
-              </div>
-            </article>
-            <article>
-              <span class="focus-number">02</span>
-              <div>
-                <h3>3D Vision &amp; Representation</h3>
-                <p>3D Gaussian Splatting, geometric reasoning, scene compression, and dynamic environments.</p>
-              </div>
-            </article>
-            <article>
-              <span class="focus-number">03</span>
-              <div>
-                <h3>Multimodal Agents</h3>
-                <p>Evidence-grounded systems, tool orchestration, and generative workflows for academic content.</p>
-              </div>
-            </article>
-          </div>
-        </div>
+      <section>
+        <h2>Selected projects</h2>
+        <article>
+          <h3>OmniPresent</h3>
+          <p>OmniPresent turns a research paper into a website, a poster, and a video. We also built OmniPreBench to evaluate how agents plan these tasks and use tools.</p>
+        </article>
+        <article>
+          <h3>Interactive Long Video Generation</h3>
+          <p>At HUST, I work on tracking the same subject across a long video and generating masks so an editor can change it in the relevant frames.</p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/ElysiaTT/codexchange">Codexchange</a></h3>
+          <p>A command-line tool for switching between Codex profiles on local machines and remote servers.</p>
+        </article>
       </section>
-
-      <section class="section section-work" id="work" aria-labelledby="work-title">
-        <div class="shell">
-          <div class="section-heading section-heading-row reveal">
-            <div>
-              <p class="section-index">02 / Selected work</p>
-              <h2 id="work-title">Ideas made <em>concrete.</em></h2>
-            </div>
-            <p class="section-note">A selection of research and engineering projects across agents, 3D perception, and robotics.</p>
-          </div>
-
-          <article class="featured-project reveal">
-            <div class="project-copy">
-              <div class="project-meta">
-                <span>ACL 2026 · Main Conference</span>
-                <span>Co-first Author</span>
-              </div>
-              <h3>Paper2Rebuttal</h3>
-              <p class="project-subtitle">A Multi-Agent Framework for Transparent Author Response Assistance</p>
-              <p>
-                We recast academic rebuttal writing as an evidence-centric planning problem.
-                The system decomposes reviews into atomic claims, constructs traceable context,
-                and retrieves external literature to keep every response grounded.
-              </p>
-              <div class="project-metrics" aria-label="Project highlights">
-                <span><strong>9.3K</strong> review–rebuttal pairs</span>
-                <span><strong>ACL ’26</strong> accepted</span>
-                <span><strong>Multi-agent</strong> evidence workflow</span>
-              </div>
-              <div class="project-links">
-                <a href="https://arxiv.org/abs/2601.14171" target="_blank" rel="noreferrer">Paper ↗</a>
-                <a href="https://mqleet.github.io/Paper2Rebuttal_ProjectPage/" target="_blank" rel="noreferrer">Project ↗</a>
-                <a href="https://github.com/AutoLab-SAI-SJTU/Paper2Rebuttal" target="_blank" rel="noreferrer">Code ↗</a>
-              </div>
-            </div>
-
-            <div class="project-visual rebuttal-visual" aria-label="A diagram showing reviews becoming evidence-grounded responses">
-              <div class="visual-grid" aria-hidden="true"></div>
-              <span class="visual-kicker">EVIDENCE PIPELINE</span>
-              <div class="pipeline-node node-review">
-                <small>INPUT</small>
-                <strong>Reviewer<br />claims</strong>
-              </div>
-              <div class="pipeline-line line-one" aria-hidden="true"><i></i></div>
-              <div class="pipeline-node node-evidence">
-                <small>GROUND</small>
-                <strong>Internal +<br />external evidence</strong>
-              </div>
-              <div class="pipeline-line line-two" aria-hidden="true"><i></i></div>
-              <div class="pipeline-node node-response">
-                <small>OUTPUT</small>
-                <strong>Traceable<br />response</strong>
-              </div>
-              <span class="visual-stamp">P2R / 2026</span>
-            </div>
-          </article>
-
-          <div class="project-grid">
-            <article class="project-card reveal" style="--delay: 80ms">
-              <div class="card-visual suite-visual" aria-hidden="true">
-                <div class="paper-sheet"><span></span><span></span><span></span></div>
-                <div class="suite-arrow">→</div>
-                <div class="suite-outputs">
-                  <span>WEB</span><span>POSTER</span><span>VIDEO</span>
-                </div>
-                <span class="visual-caption">one paper, one coherent suite</span>
-              </div>
-              <div class="card-copy">
-                <div class="project-meta"><span>Multimodal Agents · 2025–2026</span></div>
-                <h3>OmniPresent</h3>
-                <p>
-                  A cross-modal generative agent that transforms scientific papers into coherent websites, posters, and videos, paired with OmniPreBench for evaluating planning and tool use.
-                </p>
-                <ul class="tag-list" aria-label="Technologies">
-                  <li>Agents</li><li>Benchmarking</li><li>Multimodal</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="project-card reveal">
-              <div class="card-visual video-visual" aria-hidden="true">
-                <div class="video-frame frame-one"><i></i></div>
-                <div class="video-frame frame-two"><i></i></div>
-                <div class="video-frame frame-three"><i></i></div>
-                <span class="track-line"></span>
-                <span class="visual-caption">extract → locate → segment</span>
-              </div>
-              <div class="card-copy">
-                <div class="project-meta"><span>HUST Research · 2026–Present</span></div>
-                <h3>Interactive Long Video Generation</h3>
-                <p>
-                  A three-stage data pipeline using Qwen3-VL, Molmo2, and SAM 3 for temporally grounded entity tracking and pixel-level masks across video editing tasks.
-                </p>
-                <ul class="tag-list" aria-label="Technologies">
-                  <li>Qwen3-VL</li><li>Molmo2</li><li>SAM 3</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="project-card reveal" style="--delay: 80ms">
-              <div class="card-visual terminal-visual" aria-hidden="true">
-                <div class="terminal-bar"><i></i><i></i><i></i></div>
-                <code><span>$</span> codexchange switch lab<br /><b>✓</b> profile saved<br /><b>✓</b> auth restored</code>
-                <span class="visual-caption">switch context, keep momentum</span>
-              </div>
-              <div class="card-copy">
-                <div class="project-meta"><span>Open-source Engineering · 2026</span></div>
-                <h3>Codexchange</h3>
-                <p>
-                  A cross-platform command-line utility for safely saving, switching, and restoring Codex authentication profiles across Windows, Linux, macOS, WSL, and remote servers.
-                </p>
-                <ul class="tag-list" aria-label="Technologies">
-                  <li>PowerShell</li><li>Python</li><li>CLI</li>
-                </ul>
-                <a class="card-link" href="https://github.com/ElysiaTT/codexchange" target="_blank" rel="noreferrer" aria-label="View Codexchange on GitHub">View repository ↗</a>
-              </div>
-            </article>
-          </div>
-        </div>
+      <section id="experience">
+        <h2>Experience</h2>
+        <article>
+          <small>May 2026 – present</small>
+          <h3>Nanjing Zhenshi Technology · Robotics AI Intern</h3>
+          <p>I connected two RealSense cameras and joint sensors to π0.5 at 8 Hz and wrote the controller interface that moves the arm and gripper together.</p>
+        </article>
+        <article>
+          <small>Jul 2025 – Jan 2026</small>
+          <h3>Shanghai Jiao Tong University · Researcher</h3>
+          <p>With my advisor Zhipeng Zhang, I worked on Paper2Rebuttal, RebuttalBench, OmniPresent, and OmniPreBench.</p>
+        </article>
+        <article>
+          <small>Oct 2024 – present</small>
+          <h3>Unique Studio · AI Group Leader</h3>
+          <p>I organize weekly paper discussions and set the research direction at the <a href="https://unique-ailab.github.io/">AI Lab</a>.</p>
+        </article>
       </section>
-
-      <section class="section shell" id="experience" aria-labelledby="experience-title">
-        <div class="section-heading section-heading-row reveal">
-          <div>
-            <p class="section-index">03 / Experience</p>
-            <h2 id="experience-title">Learning by <em>building.</em></h2>
-          </div>
-          <p class="section-note">From robot deployment to research systems and technical leadership.</p>
-        </div>
-
-        <div class="timeline">
-          <article class="timeline-item reveal">
-            <div class="timeline-date">May 2026 — Present</div>
-            <div class="timeline-role">
-              <h3>Robotics AI Intern</h3>
-              <p>Nanjing Zhenshi Technology</p>
-            </div>
-            <div class="timeline-detail">
-              <p>Built a full perception-to-action deployment pipeline for the π0.5 VLA model on a TB6-R5 dual-model controller: dual RealSense cameras and joint feedback at 8 Hz feed the policy via WebSocket; safety-clamped actions are dispatched over RPC as parallel JogAnyJ commands to drive a 6-DOF arm and gripper simultaneously.</p>
-              <ul class="tag-list"><li>π0.5</li><li>VLA</li><li>TB6-R5</li><li>RealSense</li><li>WebSocket</li></ul>
-            </div>
-          </article>
-
-          <article class="timeline-item reveal">
-            <div class="timeline-date">Jul 2025 — Jan 2026</div>
-            <div class="timeline-role">
-              <h3>Researcher</h3>
-              <p>SJTU · Advisor: Zhipeng Zhang</p>
-            </div>
-            <div class="timeline-detail">
-              <p>Developed multimodal agents and benchmarks for academic scenarios, contributing to Paper2Rebuttal, RebuttalBench, OmniPresent, and OmniPreBench.</p>
-              <ul class="tag-list"><li>LLM Agents</li><li>Evaluation</li><li>Retrieval</li></ul>
-            </div>
-          </article>
-
-          <article class="timeline-item reveal">
-            <div class="timeline-date">Oct 2024 — Present</div>
-            <div class="timeline-role">
-              <h3>AI Group Leader</h3>
-              <p>Unique Studio · HUST</p>
-            </div>
-            <div class="timeline-detail">
-              <p>Setting technical direction, leading weekly paper discussions and salons, and connecting student builders with the wider startup and research ecosystem.</p>
-              <div class="inline-links">
-                <a href="https://unique-ailab.github.io/" target="_blank" rel="noreferrer">AI Lab ↗</a>
-                <a href="https://hustunique.com/" target="_blank" rel="noreferrer">Unique Studio ↗</a>
-              </div>
-            </div>
-          </article>
-        </div>
+      <section id="education">
+        <h2>Education &amp; honors</h2>
+        <small>2023 – present</small>
+        <h3>Huazhong University of Science and Technology</h3>
+        <p>B.E. in Computer Science and Technology</p>
+        <ul>
+          <li>Technology Innovation Scholarship, HUST (2024, 2025)</li>
+          <li>Summer Program Honor Prize, National University of Singapore (2024)</li>
+        </ul>
       </section>
-
-      <section class="section section-education" id="education" aria-labelledby="education-title">
-        <div class="shell education-grid">
-          <div class="section-heading reveal">
-            <p class="section-index">04 / Education &amp; honors</p>
-            <h2 id="education-title">Curious in theory.<br /><em>Practical by nature.</em></h2>
-          </div>
-
-          <div class="education-content">
-            <article class="education-card reveal">
-              <div class="education-year">2023 — Present</div>
-              <h3>Huazhong University of Science and Technology</h3>
-              <p>B.E. in Computer Science and Technology · Wuhan, China</p>
-            </article>
-
-            <div class="honors-grid reveal" style="--delay: 100ms">
-              <article>
-                <span>2024 &amp; 2025</span>
-                <h3>Technology Innovation Scholarship</h3>
-                <p>HUST · Two-time recipient</p>
-              </article>
-              <article>
-                <span>2024</span>
-                <h3>Summer Program Honor Prize</h3>
-                <p>National University of Singapore</p>
-              </article>
-            </div>
-
-            <article class="champion-feature reveal" style="--delay: 140ms">
-              <div class="champion-image">
-                <img
-                  src="assets/championship-2026.webp"
-                  alt="Zhiheng Tian holding the HUST Cup championship trophy and medal on the football field"
-                  width="1672"
-                  height="941"
-                  loading="lazy"
-                />
-                <span>HUST CUP · 2026</span>
-              </div>
-              <div class="champion-copy">
-                <span>Team achievement</span>
-                <h3>HUST Cup<br />Champion</h3>
-                <p>CS Department Football Team</p>
-              </div>
-            </article>
-
-            <div class="skills reveal">
-              <p class="section-index">Working toolkit</p>
-              <ul>
-                <li>Python</li><li>C / C++</li><li>PyTorch</li><li>3DGS</li><li>Isaac Sim</li>
-                <li>Linux</li><li>Git</li><li>Docker</li><li>W&amp;B</li><li>LLM Agents</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="contact shell" id="contact" aria-labelledby="contact-title">
-        <div class="contact-card reveal">
-          <div>
-            <p class="section-index">05 / Contact</p>
-            <h2 id="contact-title">Let’s make intelligent systems<br /><em>work in the real world.</em></h2>
-          </div>
-          <div class="contact-actions">
-            <p>I’m always happy to talk about embodied AI, 3D vision, multimodal agents, or a promising collaboration.</p>
-            <a href="mailto:u202315600@hust.edu.cn">u202315600@hust.edu.cn <span>↗</span></a>
-          </div>
-        </div>
+      <section class="football">
+        <img src="assets/championship-2026.webp" alt="Holding the HUST Cup trophy and medal on the pitch" loading="lazy" />
+        <h2>Outside the lab</h2>
+        <p>I play football for the computer science department. We won the HUST Cup in 2026.</p>
       </section>
     </main>
-
-    <footer class="site-footer shell">
-      <p>© <span data-year>2026</span> Zhiheng Tian</p>
-      <div>
-        <a href="https://github.com/ElysiaTT" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://scholar.google.com/citations?hl=zh-CN&user=Gzg83AUAAAAJ&view_op=list_works" target="_blank" rel="noreferrer">Scholar</a>
-        <a href="https://orcid.org/0009-0008-2948-9563" target="_blank" rel="noreferrer">ORCID</a>
-      </div>
-      <a class="back-top" href="#top">Back to top ↑</a>
+    <footer id="contact">
+      <a href="mailto:u202315600@hust.edu.cn">u202315600@hust.edu.cn</a>
+      <a href="#top">Back to top ↑</a>
     </footer>
   </body>
 </html>

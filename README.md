@@ -15,7 +15,7 @@ Then visit `http://localhost:4173`.
 ## Profile images
 
 - `assets/profile-photo.webp` is the main portrait used in the hero and social preview.
-- `assets/portrait.jpg` is the gyroscope emblem used by the animated badge.
+- `assets/portrait.jpg` is the site icon.
 
 ## Deploy to GitHub Pages
 
@@ -25,8 +25,7 @@ Copy the contents of this folder to the root of the `ElysiaTT/ElysiaTT.github.io
 
 - `index.html` — content and structure
 - `styles.css` — visual design and responsive behavior
-- `script.js` — mobile navigation, reveal effects, scroll progress, and active navigation
-- `assets/portrait.jpg` — animated gyroscope emblem
+- `assets/portrait.jpg` — site icon
 - `assets/profile-photo.webp` — optimized hero portrait
 - `assets/championship-2026.webp` — optimized HUST Cup honors photograph
 - `assets/Zhiheng_Tian_CV.pdf` — downloadable résumé
