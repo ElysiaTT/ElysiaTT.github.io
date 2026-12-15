@@ -953,32 +953,6 @@ h2 em {
   color: var(--acid);
 }
 
-.pointcloud-visual {
-  background: #ccd9d2;
-}
-
-.axis {
-  position: absolute;
-  top: 49%;
-  left: 15%;
-  width: 70%;
-  height: 1px;
-  background: rgba(8, 72, 63, 0.35);
-}
-
-.axis-y { transform: rotate(32deg); }
-
-.point-cloud i {
-  position: absolute;
-  top: var(--y);
-  left: var(--x);
-  width: var(--s);
-  height: var(--s);
-  background: var(--green-dark);
-  border-radius: 50%;
-  box-shadow: 0 0 0 5px rgba(14, 100, 88, 0.13), 26px -18px 0 -1px rgba(14, 100, 88, 0.55), -14px 23px 0 -2px rgba(14, 100, 88, 0.45);
-}
-
 .suite-visual {
   display: flex;
   align-items: center;
