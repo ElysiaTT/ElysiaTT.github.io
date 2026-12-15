@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Zhiheng Tian is a computer science undergraduate and researcher working on embodied AI, 3D vision, robot learning, and multimodal agents."
+      content="Zhiheng Tian is a computer science undergraduate and researcher working on robotic manipulation, vision-language-action models, and humanoid motion tracking."
     />
     <meta name="theme-color" content="#fcfbf8" />
     <meta property="og:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       property="og:description"
-      content="Computer science at HUST. I work on robot learning, 3D vision, and multimodal agents."
+      content="Computer science at HUST. I work on robotic manipulation and humanoid motion tracking."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://elysiatt.github.io/" />
@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       name="twitter:description"
-      content="Computer science at HUST. I work on robot learning, 3D vision, and multimodal agents."
+      content="Computer science at HUST. I work on robotic manipulation and humanoid motion tracking."
     />
     <meta
       name="twitter:image"
@@ -46,8 +46,8 @@
       },
       "jobTitle": "AI Researcher & Computer Science Undergraduate",
       "knowsAbout": [
-        "Embodied AI",
-        "3D Vision",
+        "Robotic Manipulation",
+        "Humanoid Motion Tracking",
         "Robot Learning",
         "Multimodal Agents",
         "VLA Models"
@@ -64,8 +64,8 @@
     <header id="about">
       <img src="assets/profile-outdoors.jpg" width="176" height="220" alt="Zhiheng Tian" />
       <h1>Zhiheng Tian</h1>
-      <p>I’m a computer science undergraduate at Huazhong University of Science and Technology (HUST) in Wuhan, where I lead the AI group at <a href="https://hustunique.com/">Unique Studio</a>.</p>
-      <p>I’m interested in how robots use 3D vision to decide what to do next. At Nanjing Zhenshi Technology, I work on getting a robot arm to follow instructions using two cameras and the π0.5 model.</p>
+      <p>I’m a computer science undergraduate at Huazhong University of Science and Technology (HUST) in Wuhan. I work on vision-language-action models for robotic manipulation and on humanoid motion tracking.</p>
+      <p>I’m interested in how robots can adapt at deployment time. Two questions I’m working on are how a robot can learn from a successful retry after a missed grasp, and how a humanoid can keep up with a motion when its motors respond late.</p>
       <nav aria-label="Contact and profiles">
         <a href="mailto:u202315600@hust.edu.cn">Email</a>
         <a href="assets/Zhiheng_Tian_CV.pdf">CV</a>
@@ -76,11 +76,12 @@
     </header>
     <main>
       <section id="work">
-        <h2>Publications</h2>
+        <h2>Publications &amp; preprints</h2>
         <article>
           <h3><a href="https://arxiv.org/abs/2601.14171">Paper2Rebuttal: A Multi-Agent Framework for Transparent Author Response Assistance</a></h3>
+          <p>Qianli Ma*, Chang Guo*, <strong>Zhiheng Tian*</strong>, et al.</p>
           <small>ACL 2026 · Main Conference · Co-first author</small>
-          <p>We built a tool that breaks a review into individual claims and finds evidence for each reply. Authors can trace a suggested response back to their paper or the cited literature.</p>
+          <p>I helped build an assistant that breaks reviewer comments into individual claims and finds supporting evidence in the paper and related work. I also built and open-sourced RebuttalBench to evaluate these responses.</p>
           <nav aria-label="Paper2Rebuttal resources">
             <a href="https://arxiv.org/abs/2601.14171">Paper</a>
             <a href="https://mqleet.github.io/Paper2Rebuttal_ProjectPage/">Project page</a>
@@ -89,6 +90,7 @@
         </article>
         <article>
           <h3><a href="https://arxiv.org/abs/2607.02590">OmniPresent: Generating Coherent Presentation Suites from Scientific Papers</a></h3>
+          <p>Qianli Ma*, Jipeng Xiao*, Siyu Wang*, <strong>Zhiheng Tian</strong>, et al.</p>
           <small>arXiv preprint &middot; 2026</small>
           <p>OmniPresent turns a paper into a project website, slides, a poster, and a video. I designed OmniPreBench to evaluate how accurately these materials represent the paper and how well they agree with one another.</p>
           <nav aria-label="OmniPresent resources">
@@ -96,32 +98,52 @@
             <a href="https://mqleet.github.io/OmniPresent_Page/">Project page</a>
           </nav>
         </article>
+        <small>* Equal contribution.</small>
+      </section>
+      <section id="research">
+        <h2>Independent research</h2>
+        <article>
+          <small>Dec 2026 – present</small>
+          <h3>PhaseGuard</h3>
+          <p>I built a small model that adjusts the playback speed of a reference motion to compensate for actuation delays. The underlying MorphMimic tracker stays fixed. In paired MuJoCo trials with a simulated Unitree G1 and a 60 ms delay, the robot completed 80 of 100 trials with PhaseGuard, up from 55 at the original speed.</p>
+        </article>
+        <article>
+          <small>Jun 2026 – present</small>
+          <h3>SkillTTT-Embodied</h3>
+          <p>I built a prototype that learns a correction for grasping from successful recovery demonstrations while keeping the base policy fixed. I test whether it improves grasping and preserves the robot’s other skills across random seeds.</p>
+        </article>
       </section>
       <section id="experience">
         <h2>Experience</h2>
         <article>
-          <small>May 2026 – present</small>
+          <small>Nov 2026 – present</small>
+          <h3>Research for StepFun</h3>
+          <p>I study how to use failed attempts to design new training tasks for agents in robotics and electronic design automation. I designed a workflow in Harbor to generate tasks, collect agent trajectories, and score them automatically.</p>
+        </article>
+        <article>
+          <small>May – Aug 2026</small>
           <h3>Nanjing Zhenshi Technology · Robotics AI Intern</h3>
-          <p>I connected two RealSense cameras and joint sensors to π0.5 at 8 Hz and wrote the controller interface that moves the arm and gripper together.</p>
+          <p>I deployed π0.5 on a TB6-R5 robot with two RealSense cameras and added checks for joint limits and abrupt actions. I also converted 106 demonstrations across four tabletop tasks to LeRobot v3 and set up fine-tuning and evaluation.</p>
         </article>
         <article>
-          <small>Jul 2025 – Jan 2026</small>
+          <small>Jul 2025 – Mar 2026</small>
           <h3>Shanghai Jiao Tong University · Researcher</h3>
-          <p>With my advisor Zhipeng Zhang, I worked on Paper2Rebuttal, RebuttalBench, OmniPresent, and OmniPreBench.</p>
+          <p>Advised by Zhipeng Zhang, I worked on Paper2Rebuttal and OmniPresent and developed benchmarks for evaluating both systems.</p>
         </article>
         <article>
-          <small>Oct 2024 – present</small>
-          <h3>Unique Studio · AI Group Leader</h3>
-          <p>I organize weekly paper discussions and set the research direction at the <a href="https://unique-ailab.github.io/">AI Lab</a>.</p>
+          <small>Jun 2025 – Jun 2026</small>
+          <h3><a href="https://hustunique.com/">Unique Studio</a> · AI Group Lead</h3>
+          <p>I led weekly paper discussions and technical seminars at the <a href="https://unique-ailab.github.io/">AI Lab</a> and organized visits to alumni-founded startups including Manus, PPIO, and Atlas.</p>
         </article>
       </section>
       <section id="education">
         <h2>Education &amp; honors</h2>
-        <small>2023 – present</small>
+        <small>Sep 2023 – present</small>
         <h3>Huazhong University of Science and Technology</h3>
-        <p>B.E. in Computer Science and Technology</p>
+        <p>B.Eng. in Computer Science and Technology</p>
         <ul>
-          <li>Technology Innovation Scholarship, HUST (2024, 2025)</li>
+          <li>Science and Technology Innovation Scholarship, HUST (2024, 2025)</li>
+          <li>Arts and Sports Scholarship, HUST</li>
           <li>Summer Program Honor Prize, National University of Singapore (2024)</li>
         </ul>
       </section>
