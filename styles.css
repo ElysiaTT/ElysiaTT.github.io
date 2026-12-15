@@ -34,7 +34,12 @@ a {
 a:hover, a:focus-visible { color: #a14322; text-decoration-color: currentColor; }
 header, section { display: flow-root; }
 img { float: right; margin-left: 44px; border-radius: 5px; height: auto; }
-header img { width: 23%; }
+header img {
+  width: 23%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 41% center;
+}
 h1, h2 { font: 500 32px/1.1 Newsreader, Georgia, serif; color: #182e27; margin: 0 0 22px; }
 h1 { font-size: clamp(38px, 6vw, 56px); letter-spacing: -0.035em; }
 h3 { margin: 0; font-size: 17px; line-height: 1.48; }
