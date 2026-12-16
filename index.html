@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Zhiheng Tian is a computer science undergraduate and researcher working on robotic manipulation, vision-language-action models, and humanoid motion tracking."
+      content="Zhiheng Tian is a computer science undergraduate and researcher working on robotic manipulation and deployment-time adaptation of vision-language-action models."
     />
     <meta name="theme-color" content="#fcfbf8" />
     <meta property="og:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       property="og:description"
-      content="Computer science at HUST. I work on robotic manipulation and humanoid motion tracking."
+      content="Computer science at HUST. I study how robots learn from failed manipulation attempts and reuse skills across tasks."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://elysiatt.github.io/" />
@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Zhiheng Tian — Research & Engineering" />
     <meta
       name="twitter:description"
-      content="Computer science at HUST. I work on robotic manipulation and humanoid motion tracking."
+      content="Computer science at HUST. I study how robots learn from failed manipulation attempts and reuse skills across tasks."
     />
     <meta
       name="twitter:image"
@@ -47,7 +47,7 @@
       "jobTitle": "AI Researcher & Computer Science Undergraduate",
       "knowsAbout": [
         "Robotic Manipulation",
-        "Humanoid Motion Tracking",
+        "Deployment-Time Adaptation",
         "Robot Learning",
         "Multimodal Agents",
         "VLA Models"
@@ -64,8 +64,8 @@
     <header id="about">
       <img src="assets/profile-outdoors.jpg" width="176" height="220" alt="Zhiheng Tian" />
       <h1>Zhiheng Tian</h1>
-      <p>I’m a computer science undergraduate at Huazhong University of Science and Technology (HUST) in Wuhan. I work on vision-language-action models for robotic manipulation and on humanoid motion tracking.</p>
-      <p>I’m interested in how robots can adapt at deployment time. I study how a robot can learn from a successful retry after a missed grasp while retaining its other skills.</p>
+      <p>I’m a computer science undergraduate at Huazhong University of Science and Technology (HUST) in Wuhan. I work on vision-language-action models for robotic manipulation.</p>
+      <p>When a robot fails at a task, how can it tell what went wrong? I study how robots can adapt individual skills at deployment time and reuse what they learn on other tasks.</p>
       <nav aria-label="Contact and profiles">
         <a href="mailto:u202315600@hust.edu.cn">Email</a>
         <a href="assets/Zhiheng_Tian_CV.pdf">CV</a>
@@ -92,7 +92,7 @@
           <h3><a href="https://arxiv.org/abs/2607.02590">OmniPresent: Generating Coherent Presentation Suites from Scientific Papers</a></h3>
           <p>Qianli Ma*, Jipeng Xiao*, Siyu Wang*, <strong>Zhiheng Tian</strong>, et al.</p>
           <small>arXiv preprint &middot; 2026</small>
-          <p>OmniPresent turns a paper into a project website, slides, a poster, and a video. I designed OmniPreBench to evaluate how accurately these materials represent the paper and how well they agree with one another.</p>
+          <p>OmniPresent turns a paper into a project website, slides, a poster, and a video. I designed OmniPreBench to evaluate their accuracy, visual quality, and consistency across formats.</p>
           <nav aria-label="OmniPresent resources">
             <a href="https://arxiv.org/abs/2607.02590">arXiv</a>
             <a href="https://mqleet.github.io/OmniPresent_Page/">Project page</a>
@@ -103,9 +103,10 @@
       <section id="research">
         <h2>Independent research</h2>
         <article>
-          <small>Jun 2026 – present</small>
+          <small>Nov 2026 – present</small>
           <h3>SkillTTT-Embodied</h3>
-          <p>I built a prototype that learns a correction for grasping from successful recovery demonstrations while keeping the base policy fixed. I test whether it improves grasping and preserves the robot’s other skills across random seeds.</p>
+          <p>I built a MuJoCo prototype that compares what a robot expected an action to do with what actually happened. It uses the cause of the failure to decide whether to replan, revise its model of the skill, or adapt the skill itself.</p>
+          <p>For adaptation, I train a small module on verified recovery trajectories while keeping the base policy fixed. I evaluate whether the robot recovers, retains earlier skills, and can reuse the adapted skill on other tasks.</p>
         </article>
       </section>
       <section id="experience">
@@ -113,12 +114,12 @@
         <article>
           <small>Nov 2026 – present</small>
           <h3>Research for StepFun</h3>
-          <p>I study how to use failed attempts to design new training tasks for agents in robotics and electronic design automation. I designed a workflow in Harbor to generate tasks, collect agent trajectories, and score them automatically.</p>
+          <p>I study how failed attempts can inform post-training for agents in robotics and electronic design automation. I designed a Harbor workflow to generate tasks, collect agent trajectories, and score them automatically.</p>
         </article>
         <article>
           <small>May – Aug 2026</small>
           <h3>Nanjing Zhenshi Technology · Robotics AI Intern</h3>
-          <p>I deployed π0.5 on a TB6-R5 robot with two RealSense cameras and added checks for joint limits and abrupt actions. I also converted 106 demonstrations across four tabletop tasks to LeRobot v3 and set up fine-tuning and evaluation.</p>
+          <p>I deployed π0.5 with OpenPI on a TB6-R5 robot using two RealSense cameras. I converted 106 episodes (55,168 frames) across four tabletop tasks to LeRobot v3 and set up fine-tuning and evaluation in JAX and PyTorch.</p>
         </article>
         <article>
           <small>Jul 2025 – Mar 2026</small>
