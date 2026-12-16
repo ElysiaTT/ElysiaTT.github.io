@@ -104,9 +104,9 @@
         <h2>Independent research</h2>
         <article>
           <small>Nov 2026 – present</small>
-          <h3>SkillTTT-Embodied</h3>
-          <p>I built a MuJoCo prototype that compares what a robot expected an action to do with what actually happened. It uses the cause of the failure to decide whether to replan, revise its model of the skill, or adapt the skill itself.</p>
-          <p>For adaptation, I train a small module on verified recovery trajectories while keeping the base policy fixed. I evaluate whether the robot recovers, retains earlier skills, and can reuse the adapted skill on other tasks.</p>
+          <h3>SkillTTT-Embodied: Diagnostic Routing for Test-Time Skill Adaptation</h3>
+          <p>When a manipulation task fails, should the robot replan, revise its symbolic action model, or adapt a skill? I designed a diagnostic router that compares execution feedback with the action's preconditions and expected effects to distinguish perception errors, unmet preconditions, incomplete action models, and execution failures.</p>
+          <p>I trained lightweight adapters for individual skills on verified recovery trajectories while keeping the base policy frozen. Across multiple random seeds, I evaluated recovery success, retention of existing skills, and transfer to other tasks under controlled interaction budgets.</p>
         </article>
       </section>
       <section id="experience">
