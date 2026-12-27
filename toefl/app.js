@@ -505,6 +505,22 @@ function updateGap(el){
   next.setSelectionRange(next.value.length,next.value.length);
  }
 }
+function backToPreviousGap(e){
+ const el=e.target;
+ if(e.isComposing||!el.matches('.fill .gap:enabled')||el.value||el!==document.activeElement)return;
+ const previous=$$('.fill .gap')[Number(el.dataset.index)-1];
+ if(!previous||previous.disabled)return;
+ e.preventDefault();
+ previous.focus();
+ previous.setSelectionRange(previous.value.length,previous.value.length);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Backspace'&&!e.ctrlKey&&!e.altKey&&!e.metaKey)backToPreviousGap(e);
+});
+// Some mobile keyboards only signal deletion through beforeinput.
+document.addEventListener('beforeinput',e=>{
+ if(e.inputType==='deleteContentBackward')backToPreviousGap(e);
+});
 document.addEventListener('compositionend',e=>{
  if(e.target.matches('.gap'))updateGap(e.target);
 });
