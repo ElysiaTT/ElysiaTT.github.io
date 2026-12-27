@@ -163,7 +163,7 @@ function MockHistory({result,popup,begin,pending,time}){
  function more(){limit+=10;listRows()}
  function dashboard(records){
   const all=records.filter(p=>p.ids.every(id=>byId[id])).map(summarize);
-  view.innerHTML=`<div class="mock-page hist-page"><div class="heading"><h1>模考历史</h1><a href="#mock/new" class="btn">${pending()?'继续模考':'新建模考'} ${icon('arrow',16)}</a></div>
+  view.innerHTML=`<div class="mock-page hist-page"><div class="heading stats-top"><h1>模考历史</h1><div class="flex">${Sync.link()}<a href="#mock/new" class="btn">${pending()?'继续模考':'新建模考'} ${icon('arrow',16)}</a></div></div>
    <p class="lead muted">当前浏览器共保存 ${records.length} 场。点击报告可查看原卷、答案和录音。</p>
    ${storageIssue?'<p class="red">暂时无法读取全部历史。请检查浏览器的存储权限。</p>':''}
    ${all.length<records.length?'<p class="red">部分旧卷的题目暂不可用，已保留原始记录。</p>':''}
@@ -197,5 +197,5 @@ function MockHistory({result,popup,begin,pending,time}){
   };
   filter.onchange();
  }
- return {save,load,find,warn,label,link,stamp,retryButton,prepare,launch,dashboard,more};
+ return {save,load,find,warn,label,link,stamp,retryButton,prepare,launch,dashboard,more,database};
 }

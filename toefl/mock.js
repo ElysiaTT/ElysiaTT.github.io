@@ -22,6 +22,8 @@ const Mock=(()=>{
   paper=current;
  }
  function savePaper(){
+  current.updated=Date.now();
+  Sync.changed();
   try{localStorage.setItem(storage,JSON.stringify(current));volatile=false}
   catch{if(!volatile)toast('本机存储不可用，刷新将丢失模考进度');volatile=true}
   if(current.finished)archive.save(current).catch(archive.warn);
@@ -279,7 +281,8 @@ const Mock=(()=>{
    paper.flags=marked(run.i)?paper.flags.filter(n=>n!==run.i):[...paper.flags,run.i].sort((a,b)=>a-b);
    $('.mock-flag').setAttribute('aria-pressed',marked(run.i));
    $('.mock-flag span').textContent=marked(run.i)?'已存疑':'存疑';
-   if(paper===current)savePaper();else archive.save(paper).catch(archive.warn);
+   paper.updated=Date.now();
+   if(paper===current)savePaper();else archive.save(paper).then(Sync.changed).catch(archive.warn);
    return;
   }
   if(cmd==='mockCard')return showSheet();
@@ -319,7 +322,7 @@ const Mock=(()=>{
      if(current?.start===session.start){
       current.answers[i].recording=true;savePaper();
      }else if(session.finished){
-      session.answers[i].recording=true;archive.save(session).catch(archive.warn);
+      session.answers[i].recording=true;archive.save(session).then(Sync.changed).catch(archive.warn);
      }
      if(location.hash==='#mock'&&paper.finished)refresh();
     };
@@ -356,5 +359,6 @@ const Mock=(()=>{
  }
  // The application renderer resets media, dialogs and route-specific controls.
  const refresh=()=>window.render();
- return {init,active,testing,pending,render,leave,click,store,decorate,next,capture};
+ return {init,active,testing,pending,render,leave,click,store,decorate,next,capture,
+   recordings:audioDB,historyDB:()=>archive.database(),reload(){restore();schedule()}};
 })();

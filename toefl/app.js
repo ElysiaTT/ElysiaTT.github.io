@@ -57,7 +57,9 @@ let db={target:8,rate:1,marks:{},days:{},favorites:[],drafts:{},recent:[],runs:{
 let saved=true;
 try { Object.assign(db,JSON.parse(localStorage.getItem(key)||'{}')); } catch {saved=false}
 function save(){
+ Sync.track();
  try{localStorage.setItem(key,JSON.stringify(db));}catch{saved=false; toast('浏览器空间不足，当前进度仅在本页保留');}
+ Sync.changed();
 }
 let toastTimer;
 function toast(text){
@@ -164,7 +166,7 @@ function stats(){
  const days=Object.values(db.days);
  const total=k=>days.reduce((s,d)=>s+(d[k]||0),0);
  list=db.recent.map(id=>byId[id]).filter(Boolean);
- return `<div class="heading"><h1>学习记录</h1><a class="btn" href="#mock/history">${icon('bars',16)} 模考历史</a></div><p class="lead muted">当前浏览器中的日常练习数据。模考单独统计，日常正确率只统计客观题提交，包含重练。</p>
+ return `<div class="heading stats-top"><h1>学习记录</h1><div class="flex">${Sync.link()}<a class="btn" href="#mock/history">${icon('bars',16)} 模考历史</a></div></div><p class="lead muted">日常练习与模考单独统计。日常正确率只统计客观题提交，包含重练。</p>
  <div class="panel metrics block">${[[days.length,'学习天数'],[total('count'),'累计作答'],[recorded().length,'已练题目'],[ratio(total('right'),total('objective')),'客观题正确率']].map(([n,s])=>`<div><b>${n}</b><small>${s}</small></div>`).join('')}</div>
  <div class="block subjects">${subjectCards()}</div>
  <div class="heading block"><h2>最近练习</h2>${action('backup','导出日常练习','inline')}</div>
@@ -174,7 +176,8 @@ function settings(){
  dialog.innerHTML=`<div class="heading"><h2>练习设置</h2>${action('close',icon('close'),'circle')}</div>
  <label>每日目标<select id="target">${[4,8,12,16,20].map(n=>`<option value="${n}" ${n===db.target?'selected':''}>${n} 题</option>`).join('')}</select></label>
  <label>英语朗读速度${rateSelect('settings-rate')}</label>
- <p class="muted">任意练习都计入每日目标。答题进度与作文保存在此浏览器。录音仅在主动转写时发送到百炼，离开本题后本页释放录音。</p>
+ <p class="muted">练习和模考默认保存在本机。启用同步后，学习记录和模考录音会加密备份到指定的私有仓库。</p>
+ <div class="settings-sync">${Sync.link()}</div>
  ${action('connection','AI 批改设置 '+icon('arrow',16),'inline ai-settings')}
  ${action('saveSettings','保存设置','btn primary')}`;
  dialog.showModal();
@@ -274,7 +277,7 @@ function questionBody(q){
  if(q.t===9)body+=`<p class="muted">点击词块完成回答，点击已选词块可以撤回。${q.extra?.length?'有多余词块。':''}</p><div id="arrange">${sentence(q)}</div>`;
  if(q.t>=10)body+=paneTitle(q.t===10?'撰写邮件':'参与讨论 · 建议至少 100 词',`建议 ${q.t===10?7:10} 分钟`)+`<textarea id="essay" spellcheck="false" aria-label="英文作答" placeholder="Write your response here…">${esc(ans.essay)}</textarea><small class="counter"><span id="wc">${countWords(ans.essay)} 词</span> · 自动保存草稿</small>`;
  if(q.t===7||q.t===8){
-  const tip=Mock.testing()?'录音仅保存在本机。请在切题前停止录音，也可在下方填写口述内容。':'可直接开口练习，也可录音后回听。离开本题时录音会清除。';
+  const tip=Mock.testing()?'切题前请停止录音。录音保存在本机，启用同步后交卷时会加密备份。':'可直接开口练习，也可录音后回听。离开本题时录音会清除。';
   body+=paneTitle('录音作答',q.t===8?'建议 45 秒':'')+`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题'}</h3><p class="muted">${tip}</p>
  <div class="flex">${action('record',icon('mic')+' 开始录音','btn record')}<span id="recordTime"></span><audio controls hidden></audio></div></div>`;
   if(Mock.testing())body+=`<textarea id="mock-speech" aria-label="口述内容" placeholder="可选填口述内容…">${esc(ans.speech)}</textarea>`;
@@ -538,14 +541,15 @@ function render(){
  document.body.classList.remove('in-exam');
  dialog.close();
  let [path,subpath]=location.hash.slice(1).split('/');
- if(!Object.hasOwn(navs,path)&&path!=='practice')path='home';
+ if(!Object.hasOwn(navs,path)&&path!=='practice'&&path!=='sync')path='home';
  if(path==='practice'){
   runKey=db.last;run=db.runs[runKey];
   if(!run||!run.ids.every(id=>byId[id])){location.replace('#home');return}
  }
- const active=path==='practice'?run.back.split('/')[0].slice(1):path;
+ const active=path==='sync'?'stats':path==='practice'?run.back.split('/')[0].slice(1):path;
  $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}${text}</a>`).join('');
  document.title=(navs[path]?.[1]||'练习中')+' · FluentLab';
+ if(path==='sync')return Sync.page();
  if(path==='mock')return Mock.render(subpath);
  if(path==='practice'){drawQuestion();return}
  if(path!=='bank'){filterSrc=filterStatus='all';searchText=''}
@@ -714,4 +718,4 @@ $('[data-do="settings"]').innerHTML=icon('gear',21);
 window.addEventListener('hashchange',render);
 window.addEventListener('pagehide',stopMedia);
 window.addEventListener('pageshow',e=>{if(e.persisted)render()});
-synth?.getVoices();Coach.init();Mock.init();render();
+synth?.getVoices();Coach.init();Mock.init();Sync.init();render();

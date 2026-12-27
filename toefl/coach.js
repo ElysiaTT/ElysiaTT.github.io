@@ -70,7 +70,7 @@ const Coach=(()=>{
   <p class="muted">电脑端使用阿里云百炼北京地域。密钥只由本机助手读取，网页无需填写。</p>
   <ol class="instructions"><li>在 Windows 用户环境变量中设置 <code>DASHSCOPE_API_KEY</code>。</li>
   <li>双击本机项目 <code>toefl</code> 文件夹里的 <code>Start-FluentLab.cmd</code>，保持窗口开启。</li>
-  <li>在新打开的页面允许访问本地网络。浏览器限制连接时，可用本地版，练习进度分开保存。</li></ol>
+  <li>在新打开的页面允许访问本地网络。浏览器限制连接时，可用本地版。两端默认分开保存，可在「学习记录」中设置同步。</li></ol>
   <p class="muted">选择离线转写时，录音只在这台电脑上处理。选择 Paraformer 转写会将本题录音发给百炼。AI 批改会发送题目和作答文字给 Qwen Plus。百炼调用可能计费。</p>
   <div class="coach-links">${ext(local+'/open','打开配对页')}${ext(local+'/toefl/','本地版')}${ext('https://github.com/ElysiaTT/ElysiaTT.github.io/blob/main/toefl/AI.md','接入说明')}</div>
   ${btn('check','检查本机连接 · 不调用模型','btn primary')}`;
@@ -85,7 +85,7 @@ const Coach=(()=>{
   ${speak?`<div class="flex coach-tools"><select id="engine" aria-label="语音转写方式">
    <option value="offline">离线转写 · 本机</option><option value="transcribe">Paraformer · 百炼</option>
   </select>${btn('asr','转写录音','btn asr')}</div>
-  <small id="send-note">先录音，再转写。离线模式下录音不出本机，也可直接填写口述内容。</small>
+  <small id="send-note">离线转写在本机处理。模考录音备份由同步设置控制。也可直接填写口述内容。</small>
   <label class="speech-label" for="spoken">我的回答 <small id="asr-result">可手动修正转写</small></label>
   <textarea id="spoken" rows="3" maxlength="8000" spellcheck="false" placeholder="Type or transcribe your answer here…"></textarea>
   <div id="comparison"></div>`:''}

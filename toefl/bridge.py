@@ -26,7 +26,7 @@ MODEL_DIR = ROOT.parents[1] / "fluentlab-tools" / "vosk-model-small-en-us-0.15"
 OFFLINE = (MODEL_DIR / "am/final.mdl").is_file() and find_spec("vosk") is not None
 QUOTA = "百炼免费额度已用尽，已按账户设置停止调用。若要继续使用此模型，请在百炼控制台检查免费额度和付费设置。"
 ASSETS = {"index.html", "style.css", "app.js", "bank.js", "practice.js", "resources.js",
-          "exam.css", "mock.css", "mock.js", "history.js",
+          "exam.css", "mock.css", "mock.js", "history.js", "sync.js", "sync.css",
           "coach.js", "coach.css", "hike.svg", "logo.svg", "0.svg", "1.svg", "2.svg", "3.svg"}
 
 
