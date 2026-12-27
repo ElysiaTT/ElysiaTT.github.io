@@ -91,6 +91,15 @@ const Sync=(()=>{
    out.days[date]=Object.fromEntries(fields.map((f,i)=>[f,values(cells).reduce((a,c)=>a+c[i],0)]));
   }
   for(const [q,mark] of entries(right.marks))if(!out.marks[q]||out.marks[q].ts<mark.ts)out.marks[q]=mark;
+  // Vocabulary scheduling and stars are independent, including explicit unstars.
+  for(const field of ['vocab','wordStars','wordExclusions']){
+   if(!right[field])continue;
+   const rows=out[field]??={};
+   for(const [w,v] of entries(right[field])){
+    const prev=rows[w];
+    if(!prev||v.ts>prev.ts||(v.ts===prev.ts&&JSON.stringify(v)>JSON.stringify(prev)))rows[w]=v;
+   }
+  }
   out.recent=keys(out.marks).sort((a,b)=>out.marks[b].ts-out.marks[a].ts||a.localeCompare(b)).slice(0,60);
   for(const [q,v] of entries(n.stars))if(!m.stars[q]||v[0]>m.stars[q][0])m.stars[q]=v;
   out.favorites=keys(m.stars).filter(k=>m.stars[k][1]).sort((a,b)=>m.stars[b][0]-m.stars[a][0]||a.localeCompare(b));
@@ -132,6 +141,16 @@ const Sync=(()=>{
   for(const v of values(d.marks))check(number(v.ts));
   for(const v of values(d.drafts))check(typeof v==='string');
   for(const [date,v] of entries(d.days))check(/^\d{4}-\d\d-\d\d$/.test(date)&&fields.every(k=>number(v[k])));
+  for(const field of ['vocab','wordStars','wordExclusions']){
+   if(!Object.hasOwn(d,field))continue;
+   check(d[field]&&typeof d[field]==='object'&&!Array.isArray(d[field]));
+   for(const [w,v] of entries(d[field])){
+    check(/^[a-z]{2,40}$/.test(w)&&v&&number(v.ts));
+    if(field==='wordExclusions')check(typeof v.on==='boolean'&&number(v.removedAt));
+    else if(field==='wordStars')check(typeof v.on==='boolean');
+    else check(number(v.stage)&&v.stage<=5&&number(v.due));
+   }
+  }
   seed(d);
   for(const [k,t] of entries(d._sync.times)){
    check(number(t)&&(/^(target|rate|last)$/.test(k)||/^(runs|drafts)\/[^/]+$/.test(k)&&Object.hasOwn(d[k.split('/')[0]],k.split('/')[1])));
@@ -202,7 +221,7 @@ const Sync=(()=>{
   localStorage.setItem(key,JSON.stringify(data.study));
   db=clone(data.study);prior=clone(db);
   Mock.reload();
-  if(!location.hash.startsWith('#sync')&&!dialog.open&&!$('input:focus,textarea:focus,select:focus')&&(!location.hash.startsWith('#mock')||location.hash==='#mock/history'))render();
+  if(!location.hash.startsWith('#sync')&&!dialog.open&&(!$('input:focus,textarea:focus,select:focus')||location.hash==='#vocab/train')&&(!location.hash.startsWith('#mock')||location.hash==='#mock/history'))render();
  }
  async function derive(pass,salt){
   const raw=await subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
@@ -447,7 +466,7 @@ const Sync=(()=>{
   window.scrollTo(0,0);
   view.innerHTML=`<div id="sync-panel">
    <div class="heading"><h1>同步与备份</h1><a class="inline" href="#stats">${icon('back',16)} 学习记录</a></div>
-   <p class="lead muted">合并日常练习、错题、收藏、草稿和已交卷的模考。进行中的模考请在原设备完成。</p>
+   <p class="lead muted">合并日常练习、背词进度、已移除词、错题、收藏、草稿和已交卷的模考。进行中的模考请在原设备完成。</p>
    <div class="sync-columns"><section class="panel">
     <h2>跨设备同步</h2><a class="inline repo-link" href="https://github.com/${repo}" target="_blank" rel="noreferrer">${repo} ${icon('link',14)}</a>
     <div class="sync-notice" role="status"><b id="sync-result"></b><small id="sync-time"></small></div>

@@ -32,7 +32,7 @@ const icons={
 const icon=(k,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${k==='play'||k==='stop'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const action=(cmd,label,cls='btn')=>`<button class="${cls}" data-do="${esc(cmd)}">${label}</button>`;
 const ext=(link,title,cls='inline')=>`<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(link)}">${esc(title)} ${icon('link',14)}</a>`;
-const navs={home:['home','今日学习'],bank:['grid','练习题库'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
+const navs={home:['home','今日学习'],bank:['grid','练习题库'],vocab:['read','背单词'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
 const subIcons=['read','headset','mic','edit'];
 const sourceName=n=>n===0?'FluentLab 原创':n===6?'Tatoeba 复述':`Fluova · 第 ${n} 套`;
 const own = bank.flatMap((rows,t)=>rows.map(([text,b,c,d],i)=>{
@@ -109,7 +109,7 @@ function home(){
  <div class="flex">${action('daily',label+icon('arrow',20),'btn primary start')}<a class="btn mock-entry" href="#mock">${icon('clock',18)} ${Mock.pending()?'继续模考':'正式模考'}</a></div>
  </section>`;
  const resume=last&&byId[last.ids[last.i]]?`<div class="resume">${icon('clock')}<b>上次练到</b> ${esc(last.name)} · 第 ${last.i+1} 题 ${action('resume:'+lastKey,'继续 '+icon('arrow',16),'inline')}</div>`:'';
- return h+resume+`<section class="block"><div class="heading"><h2>专项练习</h2><a href="#bank" class="inline">全部题型 ${icon('go',15)}</a></div><div class="subjects">${subjectCards()}</div></section>
+ return h+resume+`<section class="block"><div class="heading"><h2>专项练习</h2><div class="flex"><a class="inline v-entry" href="#vocab">${icon('read',17)} 单词补全 · 背单词</a><a href="#bank" class="inline">全部题型 ${icon('go',15)}</a></div></div><div class="subjects">${subjectCards()}</div></section>
  <div class="columns block"><section class="panel">
  <div class="heading"><h2>推荐练习</h2>${action('change',icon('repeat',16)+' 换一组','inline')}</div>
  <div id="picks">${picks.slice(0,3).map(t=>topicRow(t,'5 题')).join('')}</div>
@@ -123,7 +123,7 @@ let list=[], filterSrc='all', searchText='', page=0,filterStatus='all';
 function bankPage(id){
  const idx=/^[0-3]$/.test(id)?Number(id):-1;
  const tab=(i,title)=>`<a class="chip ${i===idx?'active':''}" href="#bank${i<0?'':'/'+i}">${title}</a>`;
- return `<h1>练习题库</h1><p class="muted lead">${all.length} 个练习 · 12 种题型 · 单词补全每篇计 1 题</p>
+ return `<h1>练习题库</h1><p class="muted lead">${all.length} 个练习 · 12 种题型 · 单词补全每篇计 1 题</p>${idx<=0?'<a class="inline v-entry" href="#vocab">单词补全专项 · 背单词 ↗</a>':''}
  <div class="filters block">${tab(-1,'全部科目')}${subjects.map(([name],i)=>tab(i,name)).join('')}
  <select id="source" aria-label="题目来源">${[['all','全部题源'],['sets','全部 Fluova 模拟题'],...[0,1,2,3,4,5,6].map(n=>[n,sourceName(n)])].map(([n,name])=>`<option value="${n}" ${String(n)===filterSrc?'selected':''}>${name}</option>`).join('')}</select></div>
  <div class="filters"><label class="search">${icon('search')}<input type="search" id="query" placeholder="搜索英文关键词或题型" value="${esc(searchText)}" aria-label="搜索题库"></label>
@@ -401,6 +401,7 @@ function showFeedback(){
  if(q.t===7)correctText=`<div class="english">${esc(transcript(q))}</div>`;
  $$('.gap,.choice,.tile,#essay').forEach(el=>el.disabled=true);
  const advice=q.why||interviewTips[q.tip]||'';
+ if(q.words&&!Mock.active())correctText+=Vocab.feedback(q,g);
  $('#feedback').innerHTML=`<div class="feedback ${ok===false?'miss':''}"><h3>${ok===null?'对照自评':ok?'回答正确':'需要再练习'}</h3>
  ${correctText} ${advice?`<p>${esc(advice)}</p>`:''}
  ${self(q)?`<p>${tips[q.t]}</p>`:''}</div>`;
@@ -424,6 +425,7 @@ function commit(ok){
  day.count++;
  if(!self(item)){day.objective++;if(ok)day.right++}
  db.marks[item.id]={retry:!ok,ts:Date.now()};
+ if(item.words&&!ok)Vocab.misses(item,grade(item,ans));
  db.recent=[item.id,...db.recent.filter(id=>id!==item.id)].slice(0,60);
  run.results.push({id:item.id,ok});
  save();
@@ -550,6 +552,7 @@ function render(){
  $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}${text}</a>`).join('');
  document.title=(navs[path]?.[1]||'练习中')+' · FluentLab';
  if(path==='sync')return Sync.page();
+ if(path==='vocab')return Vocab.page(subpath);
  if(path==='mock')return Mock.render(subpath);
  if(path==='practice'){drawQuestion();return}
  if(path!=='bank'){filterSrc=filterStatus='all';searchText=''}

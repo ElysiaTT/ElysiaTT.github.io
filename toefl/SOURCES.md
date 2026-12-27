@@ -25,3 +25,7 @@
 [ETS 教学和练习资料](https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html)及其他备考平台均通过外链打开，版权和使用条件以各自网站为准。
 
 TOEFL® and TOEFL iBT® are registered trademarks of ETS. This independent practice site is not endorsed or approved by ETS.
+
+## 单词补全专项
+
+[词表、释义、语境来源及许可](VOCAB.md)

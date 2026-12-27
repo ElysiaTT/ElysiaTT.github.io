@@ -1,0 +1,37 @@
+# FluentLab 单词补全专项词库
+
+本站的词汇练习来自公开词表和站内模拟材料，不代表 ETS 官方题库或考试命中率。词书之间共享相同拼写的进度。不同词形分别保留。共 3,827 个不同拼写。
+
+## 词表与语境
+
+- [New General Service List 1.2](https://www.newgeneralservicelist.com/new-general-service-list) 和 [New Academic Word List 1.2](https://www.newgeneralservicelist.com/new-academic-word-list)，Charles Browne、Brent Culligan、Joseph Phillips。使用两份基本统计 CSV 的词条和排序，统一大小写，剔除无法同时保留词首和挖空的 a、I，得到通用词 2,807 个、学术词 957 个。
+- [本站材料](SOURCES.md) 的 24 篇补全练习贡献 163 个不重复答案词形。保留题中原来的挖空位置，复原同句其他答案。另从站内阅读和听力材料中截取语境，配合 FluentLab 原创例句、短语和中文释义。Fluova 部分 © 2026 [Fluova contributors](https://github.com/emrecpn/fluova/tree/693d42add036d5e6903e3089c99d948a0c832503/content)，[许可说明](https://github.com/emrecpn/fluova/blob/693d42add036d5e6903e3089c99d948a0c832503/content/LICENSE.md)。
+- [Tatoeba 英语 CC0 数据集](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2) 提供部分语境。保留原句编号，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。英文语音由设备朗读。
+- 将目标词替换为填空标记，附中文提示和练习信息。词表与改编语料按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。[完整许可](https://creativecommons.org/licenses/by-sa/4.0/legalcode)
+- words.js 中的 rows 依次记录单词、释义、音标、语境、来源、可选的保留字母数。来源为整数时对应 Tatoeba ID，phrase 与 own 为原创内容，其余为站内题目标识。释义仅列部分常用义，可能随语境变化。
+
+## 词典
+
+音标和部分释义参考 [ECDICT](https://github.com/skywind3000/ECDICT)，精简字段、调整标点和部分词义，原始数据采用 MIT 许可。
+
+MIT License
+
+Copyright (c) 2025 Linwei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
