@@ -1,0 +1,27 @@
+# FluentLab 练习材料与来源
+
+本站是独立的英语学习工具，与 ETS 无隶属关系。站内没有转录 ETS 试卷和考生回忆题。每个独立提交的题目计为一个练习项，整篇补全单词计一次。模拟材料用于分项练习，交互和难度分配不同于正式考试。
+
+## 原创练习
+
+`bank.js` 收录 96 个 FluentLab 原创练习。口语、写作的参考表达和提示用于自查。口语和写作的自评不计入客观题正确率。
+
+## Fluova 模拟练习
+
+© 2026 Fluova contributors, https://github.com/emrecpn/fluova
+
+[原始题库与试卷](https://github.com/emrecpn/fluova/tree/693d42add036d5e6903e3089c99d948a0c832503/content) · [原项目授权说明](https://github.com/emrecpn/fluova/blob/693d42add036d5e6903e3089c99d948a0c832503/content/LICENSE.md)
+
+`practice.js` 中标有 `src` 1 至 5 的 565 个练习由 pilot-01、practice-02 至 practice-05 五套材料改编，包含各难度分支。**这些材料及其改编内容继续按照 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。** [完整许可文本](https://creativecommons.org/licenses/by-sa/4.0/legalcode)
+
+改动包括将题组按作答项拆分、将补全单词合并为按篇作答、转换文本和选项格式、选择英文解析、加入中文说明及自评提示。保留题目标识，在含多项作答的题组后附加序号。两条重复问句 p4_ecr1-0 与 p5_ecr1-0 已改写，并补充中文解析。系统调用设备朗读文本，未复制原项目的代码或语音。
+
+## Tatoeba 补充复述
+
+`practice.js` 中标有 `src` 6 的 200 条英文例句筛选自 [Tatoeba](https://tatoeba.org/en/downloads) 的 [英语 CC0 数据集](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2)，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。字段 `tid` 对应原站句子编号。没有使用 Tatoeba 的录音。
+
+## 外部资料
+
+[ETS 教学和练习资料](https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html)及其他备考平台均通过外链打开，版权和使用条件以各自网站为准。
+
+TOEFL® and TOEFL iBT® are registered trademarks of ETS. This independent practice site is not endorsed or approved by ETS.
