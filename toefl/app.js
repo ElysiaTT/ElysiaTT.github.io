@@ -251,7 +251,7 @@ function sentence(q){
 }
 function questionBody(q){
  let body=q.intro?`<p class="english intro">${esc(q.intro)}</p>`:'';
- if(q.t===0)return '<p class="muted">补全单词，只填写缺少的字母。每条短线对应一个字母。</p>'+fillBox(q);
+ if(q.t===0)return '<p class="muted">每条短线填一个字母。填完按回车提交，再按回车继续。</p>'+fillBox(q);
  if(q.audio)body+=audioBlock(q);
  if(q.txt)body+=`<div class="english passage">${esc(q.txt)}</div>`;
  if(q.q)body+=`<h3 class="english">${esc(q.q)}</h3>`;
@@ -516,6 +516,24 @@ function backToPreviousGap(e){
 }
 document.addEventListener('keydown',e=>{
  if(e.key==='Backspace'&&!e.ctrlKey&&!e.altKey&&!e.metaKey)backToPreviousGap(e);
+ if(e.key!=='Enter'||!item?.words||dialog.open||e.defaultPrevented||e.isComposing||e.keyCode===229)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+ if(e.target!==document.body&&!e.target.matches('.fill .gap,.actions [data-do="next"]'))return;
+ e.preventDefault();
+ if(e.repeat)return;
+ if(reviewing){
+  advance();
+  $('.fill .gap')?.focus();
+  return;
+ }
+ const empty=$$('.fill .gap').find(box=>box.value.length<box.maxLength);
+ if(empty){
+  empty.focus();
+  empty.setSelectionRange(empty.value.length,empty.value.length);
+  return;
+ }
+ submit();
+ $('.actions [data-do="next"]')?.focus({preventScroll:true});
 });
 // Some mobile keyboards only signal deletion through beforeinput.
 document.addEventListener('beforeinput',e=>{
