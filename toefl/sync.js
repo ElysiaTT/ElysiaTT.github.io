@@ -239,7 +239,9 @@ const Sync=(()=>{
   const meta=await request(account,'/contents/'+path+'?ref=main',null,true);
   if(!meta)return null;
   check(meta.type==='file'&&/^[0-9a-f]{40}$/.test(meta.sha));
-  const data=meta.encoding==='base64'?meta:await request(account,'/git/blobs/'+meta.sha);
+  // Read the stored bytes directly. The contents preview can transcode small binary files.
+  const data=await request(account,'/git/blobs/'+meta.sha);
+  check(data.sha===meta.sha);
   check(data.encoding==='base64'&&data.content);
   return {sha:meta.sha,body:bytes(data.content)};
  }
