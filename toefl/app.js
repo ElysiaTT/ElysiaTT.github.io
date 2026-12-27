@@ -249,49 +249,91 @@ function sentence(q){
  });
  return `<div class="english sentence">${line.join(' ')}${q.src===0?'.':''}</div><div class="tiles">${ans.tiles.map((word,i)=>ans.order.includes(i)?`<span class="tile hidden">${esc(word)}</span>`:tile(word,'tile:'+i)).join('')}</div>`
 }
+function gapCount(q){
+ const words=gapWords(q);
+ return ans.gaps.filter((v,i)=>v.length===words[i].length-words[i].indexOf('_')).length;
+}
+function paneTitle(label,meta=''){
+ return `<div class="pane-title"><b>${label}</b><small>${meta}</small></div>`;
+}
 function questionBody(q){
- let body=q.intro?`<p class="english intro">${esc(q.intro)}</p>`:'';
- if(q.t===0)return '<p class="muted">每条短线填一个字母。填完按回车提交，再按回车继续。</p>'+fillBox(q);
- if(q.audio)body+=audioBlock(q);
- if(q.txt)body+=`<div class="english passage">${esc(q.txt)}</div>`;
+ let material='',body='';
+ if(q.audio){
+  material=paneTitle('听力材料')+`<div class="audio-source"><img src="1.svg" alt="">${q.intro?`<p class="english intro">${esc(q.intro)}</p>`:''}${audioBlock(q)}</div>`;
+ }else if(q.txt&&!q.words){
+  const paragraphs=q.txt.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('');
+  material=paneTitle(q.opts?'阅读材料':'写作任务',countWords(q.txt)+' 词')+`<div class="english passage">${paragraphs}</div><div class="credit">${credit(q)}</div>`;
+ }
+ if(q.words){
+  body=paneTitle('答题中',`已填 <span id="gap-count">${gapCount(q)}</span> / ${q.words.length} 空`)
+   +'<p class="muted">根据上下文补全单词，每条短线填一个字母。</p>'+fillBox(q);
+ }
+ if(q.opts)body=paneTitle('单项选择',`<span id="pick-state">${ans.option===null?'未作答':'已选 '+'ABCD'[ans.option]}</span>`);
  if(q.q)body+=`<h3 class="english">${esc(q.q)}</h3>`;
- if(q.opts)body+=`<small class="choice-hint">${q.audio?'P 播放或停止 · ':''}A–D 选择或改选 · 回车提交，再按回车继续</small>
- <div class="choices">${q.opts.map((o,i)=>`<button class="choice english${ans.option===i?' chosen':''}" data-do="opt:${i}" aria-keyshortcuts="${'ABCD'[i]}" aria-pressed="${ans.option===i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
- if(q.t===9) body+=`<p class="muted">点击词块完成回答，点击已选词块可以撤回。${q.extra?.length?'有多余词块。':''}</p><div id="arrange">${sentence(q)}</div>`;
- if(q.t>=10)body+=`<div class="heading writing"><b>${q.t===10?'撰写邮件':'参与讨论 · 建议至少 100 词'}</b><small>建议 ${q.t===10?7:10} 分钟</small></div><textarea id="essay" spellcheck="false" aria-label="英文作答" placeholder="Write your response here…">${esc(ans.essay)}</textarea><small class="counter"><span id="wc">${countWords(ans.essay)} 词</span> · 自动保存草稿</small>`;
- if(q.t===7||q.t===8)body+=`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题 · 建议 45 秒'}</h3><p class="muted">可直接开口练习，也可录音后回听。离开本题时录音会清除。</p>
+ if(q.opts)body+=`<div class="choices">${q.opts.map((o,i)=>`<button class="choice english${ans.option===i?' chosen':''}" data-do="opt:${i}" aria-keyshortcuts="${'ABCD'[i]}" aria-pressed="${ans.option===i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
+ if(q.t===9)body+=`<p class="muted">点击词块完成回答，点击已选词块可以撤回。${q.extra?.length?'有多余词块。':''}</p><div id="arrange">${sentence(q)}</div>`;
+ if(q.t>=10)body+=paneTitle(q.t===10?'撰写邮件':'参与讨论 · 建议至少 100 词',`建议 ${q.t===10?7:10} 分钟`)+`<textarea id="essay" spellcheck="false" aria-label="英文作答" placeholder="Write your response here…">${esc(ans.essay)}</textarea><small class="counter"><span id="wc">${countWords(ans.essay)} 词</span> · 自动保存草稿</small>`;
+ if(q.t===7||q.t===8)body+=paneTitle('录音作答',q.t===8?'建议 45 秒':'')+`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题'}</h3><p class="muted">可直接开口练习，也可录音后回听。离开本题时录音会清除。</p>
  <div class="flex">${action('record',icon('mic')+' 开始录音','btn record')}<span id="recordTime"></span><audio controls hidden></audio></div></div>`;
- return body
+ return `<div class="qbody${material?' split':''}">
+ ${material?`<section class="paper material" tabindex="0" aria-label="题目材料">${material}</section>`:''}
+ <section class="paper response" aria-label="作答区">${body}${self(q)?Coach.panel(q):''}<div id="feedback" role="status"></div></section></div>`;
+}
+function shortcuts(q){
+ if(!q.opts&&!q.words)return '';
+ const keys=q.opts?`${q.audio?'<span><kbd>P</kbd> 播放 / 停止</span>':''}<span><kbd>A</kbd> – <kbd>D</kbd> 选择或改选</span>`:'<span><kbd>⌫</kbd> 空白时退回上一空</span>';
+ return `${keys}<span><kbd>Enter</kbd> 提交 · 再按继续</span>`;
 }
 function credit(q){
  if(!q.src)return 'FluentLab 原创练习';
  if(q.src===6)return ext('https://tatoeba.org/en/sentences/show/'+q.tid,'Tatoeba #'+q.tid)+' · '+ext(cc0,'CC0 1.0');
  return '改编自 © 2026 '+ext(fluova,'Fluova contributors')+' · '+ext(share,'CC BY-SA 4.0');
 }
+function setupPassageJump(){
+ const jump=$('.passage-jump'),area=$('.qbody'),response=$('.response');
+ const offset=()=>response.getBoundingClientRect().top-area.getBoundingClientRect().top;
+ const atAnswer=()=>area.scrollTop>0&&(offset()<=24||area.scrollTop+area.clientHeight>=area.scrollHeight-1);
+ const update=()=>{
+  const label=atAnswer()?'看材料 ↑':'看答题区 ↓';
+  if(jump.textContent!==label)jump.textContent=label;
+ };
+ jump.onclick=()=>{area.scrollTop=atAnswer()?0:area.scrollTop+offset()};
+ area.addEventListener('scroll',update,{passive:true});
+ update();
+}
 function drawQuestion(){
  stopMedia();
  if(run.i>=run.ids.length)return finish();
  item=byId[run.ids[run.i]];
  reviewing=false;
- const q=item, subId=sub(q);
+ const q=item;
  ans=run.answer||{option:null,order:[],tiles:shuffled([...(q.parts||[]),...(q.extra||[])]),gaps:(q.words||[]).map(()=>''),essay:db.drafts[q.id]||''};
  opened=Date.now();
  const starred=db.favorites.includes(q.id);
- view.innerHTML=`<div class="practice"><div class="heading practiceTitle">
- <a href="${esc(run.back)}" class="inline">${icon('back',17)} 退出练习</a>
- <b>${esc(run.name)} · ${run.i+1} / ${run.ids.length}</b>
- <span class="inline">${icon('clock',17)}<span id="elapsed">00:00</span></span></div>
- ${meter(run.i+1,run.ids.length)}
- <div class="panel question"><div class="qhead">${typeLogo(q.t)}<div class="grow"><h2>${types[q.t][1]}</h2><small>${types[q.t][2]} · ${sourceName(q.src)}</small></div>
- <button class="circle star ${starred?'filled':''}" data-do="star" aria-pressed="${starred}" aria-label="收藏题目" title="收藏题目">${icon('star',22)}</button></div>
- <div class="qbody">${questionBody(q)}</div>
- ${self(q)?Coach.panel(q):''}
- <div id="feedback" role="status"></div>
- <div class="actions">${action('skip','稍后再练','inline')}${action('submit',self(q)?'查看参考与自评':'提交答案','btn primary')}</div>
- </div><div class="credit">${credit(q)}</div></div>`;
+ document.body.classList.add('in-exam');
+ view.innerHTML=`<div class="practice">
+ <div class="exam-top"><div class="exam-bar">
+ <div class="exam-brand"><a href="${esc(run.back)}" class="circle" title="退出练习" aria-label="退出练习">${icon('back',20)}</a>
+ <span class="logo"><img src="logo.svg" alt="" width="32" height="32">FluentLab</span></div>
+ <div class="exam-progress"><b>${esc(run.name)}</b>${meter(run.i+1,run.ids.length)}<span><strong>${pad(run.i+1)}</strong> / ${pad(run.ids.length)}</span></div>
+ <div class="exam-tools">
+ <button class="circle star ${starred?'filled':''}" data-do="star" aria-pressed="${starred}" aria-label="收藏题目" title="收藏题目">${icon('star',21)}</button>
+ <button class="circle" data-do="settings" aria-label="练习设置" title="练习设置">${icon('gear',20)}</button>
+ <span class="exam-clock" title="本题用时">${icon('clock',17)}<span id="elapsed">00:00</span></span></div></div></div>
+ <div class="exam-space${q.words||q.parts?' narrow':''}">
+ <div class="qhead">${typeLogo(q.t)}<h1>${types[q.t][1]}</h1><span>${types[q.t][2]}</span>
+ <div class="credit">${credit(q)}</div>
+ ${q.txt&&!q.words?'<button class="passage-jump">看答题区 ↓</button>':''}</div>
+ ${questionBody(q)}
+ </div>
+ <div class="exam-bottom"><div class="exam-bar"><div class="key-tips">${shortcuts(q)}</div>
+ <div class="actions">${action('skip','稍后再练','inline')}${action('submit',self(q)?'查看参考与自评':'提交答案','btn primary')}</div></div></div>
+ </div>`;
  window.scrollTo(0,0);
+ if($('.passage-jump'))setupPassageJump();
  elapsedTimer=setInterval(()=>{if($('#elapsed'))$('#elapsed').textContent=fmt(Math.floor((Date.now()-opened)/1000))},1000);
  if(run.checked)showFeedback();
+ else if(q.words&&matchMedia('(pointer:fine)').matches)$('.fill .gap:enabled')?.focus({preventScroll:true});
 }
 function storeAnswer(){
  run.answer=ans;
@@ -320,14 +362,23 @@ const interviewTips={factual:'开头直接给出事实，再补充一个细节�
 function showFeedback(){
  clearInterval(elapsedTimer);
  reviewing=true;
+ if(!run.checked)run.elapsed=Math.floor((Date.now()-opened)/1000);
+ $('#elapsed').textContent=fmt(run.elapsed||0);
+ $('.key-tips').innerHTML=item.opts||item.words?'<span><kbd>Enter</kbd> '+(run.i+1<run.ids.length?'下一题':'查看结果')+'</span>':'';
  const q=item,g=grade(q,ans);
  let ok=g,correctText='';
  if(q.words){
   ok=g.every(Boolean);
+  $('.pane-title b').textContent='答案解析';
   $$('.gap').forEach((box,i)=>box.classList.add(g[i]?'good':'bad'));
-  correctText=`填对 ${g.filter(Boolean).length} / ${q.words.length} 空<div class="wordlist">${q.words.map((w,i)=>`<span class="${g[i]?'':'red'}">${i+1}. ${esc(w)}</span>`).join('')}</div>`;
+  const words=gapWords(q);
+  correctText=`填对 ${g.filter(Boolean).length} / ${q.words.length} 空<div class="wordlist">${q.words.map((w,i)=>{
+   const typed=ans.gaps[i]?words[i].split('_')[0]+ans.gaps[i]:'未填';
+   return `<span><small>${pad(i+1)}</small> ${g[i]?icon('check',15):`<del class="red">${esc(typed)}</del> →`} <b>${esc(w)}</b></span>`;
+  }).join('')}</div>`;
  }
  if(q.opts){
+  $('#pick-state').textContent='你的答案 '+'ABCD'[ans.option];
   $$('.choice').forEach((el,i)=>{
    if(i===q.correct) el.classList.add('good');
    else if(i===ans.option)el.classList.add('bad');
@@ -368,10 +419,11 @@ function commit(ok){
  save();
 }
 function advance(){
- delete run.answer;delete run.checked;run.i++;
+ delete run.answer;delete run.checked;delete run.elapsed;run.i++;
  save();drawQuestion();
 }
 function finish(){
+ document.body.classList.remove('in-exam');
  const retry=run.results.filter(r=>!r.ok);
  item=null;
  view.innerHTML=`<section class="panel empty finish"><span class="stamp s0">${icon('check',30)}</span>
@@ -474,6 +526,7 @@ function backup(){
 }
 function render(){
  stopMedia();item=null;
+ document.body.classList.remove('in-exam');
  dialog.close();
  let [path,subpath]=location.hash.slice(1).split('/');
  if(!Object.hasOwn(navs,path)&&path!=='practice')path='home';
@@ -498,6 +551,7 @@ function updateGap(el){
  const letters=el.value.replace(/[^a-z]/gi,'').slice(0,el.maxLength);
  if(letters!==el.value)el.value=letters;
  ans.gaps[i]=letters;
+ $('#gap-count').textContent=gapCount(item);
  storeAnswer();
  if(wasFull||letters.length!==el.maxLength||document.activeElement!==el)return;
  const next=$$('.fill .gap').slice(i+1).find(box=>!box.disabled&&box.value.length<box.maxLength);
@@ -624,6 +678,7 @@ document.addEventListener('click',e=>{
   }
   case 'opt':
    ans.option=i;
+   $('#pick-state').textContent='已选 '+'ABCD'[i];
    $$('.choice').forEach((el,j)=>{
     el.classList.toggle('chosen',i===j);
     el.setAttribute('aria-pressed',i===j);
