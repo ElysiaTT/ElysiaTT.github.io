@@ -491,11 +491,28 @@ function render(){
  if(!saved)view.insertAdjacentHTML('afterbegin','<p class="red">本地保存不可用。请检查浏览器的存储设置。</p>');
  window.scrollTo(0,0);
 }
+function updateGap(el){
+ const i=Number(el.dataset.index);
+ const wasFull=ans.gaps[i].length>=el.maxLength;
+ const letters=el.value.replace(/[^a-z]/gi,'').slice(0,el.maxLength);
+ if(letters!==el.value)el.value=letters;
+ ans.gaps[i]=letters;
+ storeAnswer();
+ if(wasFull||letters.length!==el.maxLength||document.activeElement!==el)return;
+ const next=$$('.fill .gap').slice(i+1).find(box=>!box.disabled&&box.value.length<box.maxLength);
+ if(next){
+  next.focus();
+  next.setSelectionRange(next.value.length,next.value.length);
+ }
+}
+document.addEventListener('compositionend',e=>{
+ if(e.target.matches('.gap'))updateGap(e.target);
+});
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='query'){searchText=el.value;page=0;results()}
  if(el.id==='essay'){ans.essay=el.value;$('#wc').textContent=countWords(el.value)+' 词';storeAnswer();Coach.edited()}
- if(el.matches('.gap')){ans.gaps[el.dataset.index]=el.value;storeAnswer()}
+ if(el.matches('.gap')&&!e.isComposing)updateGap(el);
 });
 document.addEventListener('change',e=>{
  const el=e.target;
