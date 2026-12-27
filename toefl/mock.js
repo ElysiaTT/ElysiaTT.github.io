@@ -4,26 +4,30 @@ const Mock=(()=>{
  const storage='fluentlab-mock-v1';
  const sections=[0,1,3,2],minutes=[30,30,10,25];
  let paper,mode='',timer,deadlineTimer,dbPromise,volatile=false;
+ let current,route=0,starting=false,archive;
  const active=()=>!!mode,testing=()=>mode==='run';
- const remaining=()=>Math.max(0,Math.ceil((paper.end-Date.now())/1000));
- const pending=()=>paper&&!paper.finished&&remaining()>0;
+ const remaining=()=>Math.max(0,Math.ceil((current.end-Date.now())/1000));
+ const pending=()=>current&&!current.finished&&remaining()>0;
  const rows=()=>paper.ids.map(id=>byId[id]);
  const marked=i=>paper.flags.includes(i);
- const label=()=>`第 ${paper.set} 套 · ${paper.name}`;
+ const label=()=>archive.label(paper);
+ const reportLink=()=>`#mock/report/${paper.start}`;
  const flagIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>';
  const time=s=>s>=3600?pad(Math.floor(s/3600))+':'+fmt(s%3600):fmt(s);
  function restore(){
   try{
    const data=JSON.parse(localStorage.getItem(storage));
-   paper=data?.ids?.length&&data.ids.every(id=>byId[id])?data:null;
-  }catch{paper=null}
+   current=data?.ids?.length&&data.ids.every(id=>byId[id])?data:null;
+  }catch{current=null}
+  paper=current;
  }
  function savePaper(){
-  try{localStorage.setItem(storage,JSON.stringify(paper));volatile=false}
+  try{localStorage.setItem(storage,JSON.stringify(current));volatile=false}
   catch{if(!volatile)toast('本机存储不可用，刷新将丢失模考进度');volatile=true}
+  if(current.finished)archive.save(current).catch(archive.warn);
  }
- function status(q,i){
-  const a=paper.answers[i];
+ function status(q,i,session=paper){
+  const a=session.answers[i];
   if(!a)return '未答';
   if(q.opts)return a.option===null?'未答':'已答';
   if(q.words){
@@ -34,9 +38,9 @@ const Mock=(()=>{
   if(q.parts)return a.order.length===q.parts.length?'已答':a.order.length?'未完成':'未答';
   return (a.recording||a.speech?.trim()||a.essay.trim())?'已答':'未答';
  }
- function result(q,i){
-  const a=paper.answers[i];
-  if(status(q,i)==='未答')return '未答';
+ function result(q,i,session=paper){
+  const a=session.answers[i];
+  if(status(q,i,session)==='未答')return '未答';
   if(self(q))return '待自评';
   const g=grade(q,a);
   return (Array.isArray(g)?g.every(Boolean):g)?'正确':'错误';
@@ -74,7 +78,7 @@ const Mock=(()=>{
   const flag=nextIndex(marked);
   const shortcuts=`<div class="mock-links">${!review&&unfinished!=null?action('mockJump:'+unfinished,'定位未完成','inline'):''}${flag!=null?action('mockJump:'+flag,'定位存疑','inline'):''}</div>`;
   popup('答题卡',`<p class="muted">${summary()}</p>${legend(review)}${shortcuts}<div class="mock-scroll">${sheet(review)}</div>
-   <div class="mock-dialog-foot">${review?'<a class="btn primary" href="#mock">返回报告</a>':`<b class="countdown"></b>${action('mockConfirm','统一交卷','btn primary')}`}</div>`,true);
+   <div class="mock-dialog-foot">${review?`<a class="btn primary" href="${reportLink()}">返回报告</a>`:`<b class="countdown"></b>${action('mockConfirm','统一交卷','btn primary')}`}</div>`,true);
   tick();
   $('[aria-current="step"]',dialog)?.scrollIntoView({block:'nearest'});
  }
@@ -94,7 +98,7 @@ const Mock=(()=>{
   $('#mock-total').textContent=`共 ${data.ids.length} 题`;
  }
  function lobby(){
-  return `<div class="mock-page"><h1>正式模考</h1><p class="muted lead">自由切换题目，限时统一交卷。单词补全每篇计 1 题。</p>
+  return `<div class="mock-page" id="new-mock"><div class="heading"><h1>正式模考</h1>${archive.link}</div><p class="muted lead">自由切换题目，限时统一交卷。单词补全每篇计 1 题。</p>
   <section class="panel mock-builder">
    <div class="heading"><h2>组卷设置</h2><b id="mock-total"></b></div>
    <div class="mock-fields">
@@ -104,49 +108,84 @@ const Mock=(()=>{
    <label>总时长（分钟）<input type="number" min="1" max="240" step="1" id="mock-minutes" required></label></div>
    <div id="mock-outline"></div>
    <p>倒计时从开始时算起，离开页面也会继续。到时自动交卷，关闭网页后会在下次打开时结算。</p>
-   <p>作答、录音和最近一次报告保存在当前浏览器。开始新卷会替换上次报告和录音。交卷后可按题复盘，口语与作文可选 AI 批改。</p>
+   <p>每次交卷都会在当前浏览器保留报告、作答和录音。交卷后可按题复盘，口语与作文可选 AI 批改。</p>
    <div class="mock-start"><small>Fluova 固定模拟卷 · 非自适应 · 自定义总时长</small>${action('mockStart','开始模考 '+icon('arrow'),'btn primary')}</div>
   </section></div>`;
  }
  function report(){
-  const qs=rows(),counts=qs.map(result);
+  const qs=rows(),counts=qs.map((q,i)=>result(q,i));
   const objective=qs.filter(q=>!self(q)).length,right=counts.filter(s=>s==='正确').length;
   const score=objective?`${right} / ${objective}`:'仅主观题';
   const metric=objective?'客观题答对 · '+Math.round(100*right/objective)+'%':'口语单独复盘';
-  return `<section class="panel mock-report"><div class="heading"><h2>${label()} · 模考报告</h2><small>${paper.timeout?'时间到，已自动交卷':'已交卷'}</small></div>
+  return `<section class="panel mock-report"><div class="heading"><h2>${label()} · 模考报告</h2>${archive.link}</div>
+   <small>${archive.stamp(paper.finished)} · ${paper.timeout?'时间到，已自动交卷':'已交卷'}</small>
    <div class="mock-metrics">${[[score,metric],[completed()+' / '+qs.length,'完成题数'],[paper.flags.length,'存疑'],[time(Math.floor((paper.finished-paper.start)/1000)),'总用时']].map(([value,text])=>`<div><b>${value}</b><small>${text}</small></div>`).join('')}</div>
    <p class="muted">点击题号查看作答与解析。客观题未答计错，补全单词整篇全对计 1 题。口语与作文单独复盘，不折算官方分数。</p>
+   <div class="flex">${archive.retryButton([paper])}<a class="inline" href="#mock/new">${pending()?'继续当前模考':'开始新卷'} ${icon('arrow',16)}</a></div>
    ${legend(true)}${sheet(true)}
    <div class="flex">${action('mockJump:0','从头复盘','btn primary')}${paper.flags.length?action('mockJump:'+paper.flags[0],'查看存疑题'):''}</div></section>`;
  }
- function render(subpath){
+ async function render(subpath){
+  const token=route;
   window.scrollTo(0,0);
   if(!volatile)restore();
+  paper=current;
   schedule();
   if(paper&&!paper.finished&&!remaining())finish(true,false);
+  const parts=location.hash.split('/');
+  if(subpath==='history'||subpath==='report'||subpath==='review'){
+   view.innerHTML='<div class="mock-page" role="status">正在读取本机记录…</div>';
+   if(subpath==='history'){
+    const sessions=await archive.load(current);
+    if(token===route)archive.dashboard(sessions);
+    return;
+   }
+   const id=Number(parts[subpath==='review'?3:2]||current?.start);
+   const prior=await archive.find(id,current);
+   if(token!==route)return;
+   if(!prior||!prior.ids.every(id=>byId[id])){
+    view.innerHTML=`<div class="panel mock-page">当前浏览器缺少这份记录或对应题目。 ${archive.link}</div>`;
+    return;
+   }
+   paper=prior;
+   if(subpath==='review')return open('review',Number(parts[2])||0);
+   view.innerHTML=report();return;
+  }
   if(subpath==='run'&&pending())return open('run',paper.i);
-  if(subpath==='review'&&paper?.finished)return open('review',Number(location.hash.split('/')[2])||0);
-  if(subpath)history.replaceState(null,'','#mock');
+  if(subpath&&subpath!=='new')history.replaceState(null,'','#mock');
   if(pending()){
-   view.innerHTML=`<section class="panel mock-report"><h1>${label()}进行中</h1><p>${summary()}</p><div class="flex"><b class="countdown"></b><a class="btn primary" href="#mock/run">继续模考</a>${action('mockConfirm','交卷')}</div></section>`;
+   view.innerHTML=`<section class="panel mock-report"><h1>${label()}进行中</h1><p>${summary()}</p><div class="flex"><b class="countdown"></b><a class="btn primary" href="#mock/run">继续模考</a>${action('mockConfirm','交卷')}${archive.link}</div></section>`;
    tick();timer=setInterval(tick,500);return;
   }
-  view.innerHTML=(paper?.finished?report():'')+lobby();
+  view.innerHTML=(paper?.finished&&subpath!=='new'?report():'')+lobby();
   preview(true);
   $('.mock-fields').onchange=e=>preview(e.target.id==='mock-subject');
  }
- function begin(){
-  const field=$('#mock-minutes');
+ async function begin(retry=null){
+  if(starting)return;
+  const field=$(retry?'#retry-minutes':'#mock-minutes');
   if(!field.reportValidity())return;
-  const start=Date.now();
-  paper={...chooseSet(),start,end:start+Number(field.value)*60000,i:0,answers:{},flags:[]};
-  savePaper();schedule();
-  audioDB().then(db=>db.transaction('recordings','readwrite').objectStore('recordings').clear()).catch(()=>{});
-  location.hash='mock/run';
+  const chosen=retry||chooseSet(),token=route;
+  starting=true;
+  try{
+   if(pending())return toast('请先完成正在进行的模考');
+   if(current?.finished)await archive.save(current);
+   if(token!==route)return;
+   const start=Math.max(Date.now(),(current?.start||0)+1);
+   const next={...chosen,start,end:start+Number(field.value)*60000,i:0,answers:{},flags:[]};
+   const existing=JSON.parse(localStorage.getItem(storage));
+   if(existing&&(!existing.finished||existing.start!==current?.start)&&!volatile){
+    refresh();return toast('模考记录已变更，请检查当前试卷');
+   }
+   localStorage.setItem(storage,JSON.stringify(next));
+   volatile=false;current=paper=next;schedule();
+   location.hash='mock/run';
+  }catch{dialog.close();toast('无法安全保存模考，已保留原卷。请检查浏览器存储空间。')}
+  finally{starting=false}
  }
  function open(which,i){
   mode=which;
-  run={name:label(),ids:paper.ids,back:'#mock',checked:which==='review'};
+  run={name:label(),ids:paper.ids,back:which==='review'?reportLink():'#mock',checked:which==='review'};
   jump(i);
  }
  function jump(i){
@@ -154,7 +193,7 @@ const Mock=(()=>{
   dialog.close();
   run.i=i;
   if(testing()&&paper.i!==i){paper.i=i;savePaper()}
-  else if(!testing())history.replaceState(null,'','#mock/review/'+i);
+  else if(!testing())history.replaceState(null,'','#mock/review/'+i+'/'+paper.start);
   run.answer=paper.answers[i];
   drawQuestion();
  }
@@ -174,7 +213,7 @@ const Mock=(()=>{
  function decorate(){
   const review=!testing(),i=run.i,last=i===run.ids.length-1;
   $('.practice').classList.add('mock-paper');
-  $('.exam-tools').innerHTML=review?'<a class="btn" href="#mock">返回报告</a>':`<b class="exam-clock countdown" aria-label="剩余时间"></b>${action('mockConfirm','交卷','btn primary')}`;
+  $('.exam-tools').innerHTML=review?`<a class="btn" href="${reportLink()}">返回报告</a>`:`<b class="exam-clock countdown" aria-label="剩余时间"></b>${action('mockConfirm','交卷','btn primary')}`;
   $('.exam-brand a').title=review?'返回报告':'暂离，计时继续';
   $('.exam-brand a').setAttribute('aria-label',$('.exam-brand a').title);
   if(review){
@@ -202,19 +241,19 @@ const Mock=(()=>{
     action('mockNext',last?(review?'看报告':'检查'):'下一题','btn primary');
  }
  function tick(){
-  if(!paper||paper.finished)return;
+  if(!current||current.finished)return;
   const left=remaining();
   if(!left)return finish(true);
   $$('.countdown').forEach(el=>{el.textContent=time(left);el.classList.toggle('ending',left<=60)});
  }
  function schedule(){
   clearTimeout(deadlineTimer);
-  if(paper&&!paper.finished)deadlineTimer=setTimeout(tick,Math.max(0,paper.end-Date.now())+20);
+  if(current&&!current.finished)deadlineTimer=setTimeout(tick,Math.max(0,current.end-Date.now())+20);
  }
  function finish(timeout,redirect=true){
-  if(!paper||paper.finished)return;
-  paper.timeout=timeout||!remaining();
-  paper.finished=paper.timeout?paper.end:Date.now();
+  if(!current||current.finished)return;
+  current.timeout=timeout||!remaining();
+  current.finished=current.timeout?current.end:Date.now();
   savePaper();clearTimeout(deadlineTimer);
   if(redirect&&location.hash.startsWith('#mock')){
    history.replaceState(null,'','#mock');
@@ -227,30 +266,35 @@ const Mock=(()=>{
  function click(cmd,i){
   if(cmd==='mockStart'){
    if(!$('#mock-minutes').reportValidity())return;
-   if(paper?.finished)return popup('开始新试卷？',`<p>新试卷将替换当前报告和本次录音。</p><div class="mock-dialog-foot">${action('close','取消')}${action('mockBegin','开始新卷','btn primary')}</div>`);
+   if(current?.finished)return popup('开始新试卷？',`<p>之前的报告和录音会保留在模考历史中。开始后计时不会暂停。</p><div class="mock-dialog-foot">${action('close','取消')}${action('mockBegin','开始新卷','btn primary')}</div>`);
    return begin();
   }
   if(cmd==='mockBegin')return begin();
+  if(cmd==='mockRetry')return archive.prepare(i);
+  if(cmd==='mockRemix')return archive.launch();
+  if(cmd==='mockMore')return archive.more();
   if(!paper)return;
   if(!paper.finished&&!remaining())return finish(true);
   if(cmd==='mockFlag'){
    paper.flags=marked(run.i)?paper.flags.filter(n=>n!==run.i):[...paper.flags,run.i].sort((a,b)=>a-b);
    $('.mock-flag').setAttribute('aria-pressed',marked(run.i));
    $('.mock-flag span').textContent=marked(run.i)?'已存疑':'存疑';
-   savePaper();return;
+   if(paper===current)savePaper();else archive.save(paper).catch(archive.warn);
+   return;
   }
   if(cmd==='mockCard')return showSheet();
   if(recorder?.state==='recording')return toast('请先停止录音');
   if(cmd==='mockConfirm')return confirm();
   if(cmd==='mockFinish')return finish(false);
-  if(cmd==='mockJump')return active()?jump(i):location.hash='mock/review/'+i;
+  if(cmd==='mockJump')return active()?jump(i):location.hash='mock/review/'+i+'/'+paper.start;
   if(cmd==='mockPrev')return jump(run.i-1);
   if(cmd==='mockNext'){
    if(run.i+1<run.ids.length)return jump(run.i+1);
-   if(testing())showSheet();else location.hash='mock';
+   if(testing())showSheet();else location.hash=reportLink();
   }
  }
  function leave(){
+  route++;
   clearInterval(timer);mode='';
   dialog.classList.remove('mock-wide');
  }
@@ -267,13 +311,16 @@ const Mock=(()=>{
   if(!testing())return;
   const session=paper,i=run.i;
   rec.addEventListener('stop',async()=>{
-   if(!chunks.length||session.start!==paper?.start)return;
+   if(!chunks.length)return;
    try{
     const db=await audioDB(),tx=db.transaction('recordings','readwrite');
     tx.objectStore('recordings').put(new Blob(chunks,{type:rec.mimeType}),[session.start,i]);
     tx.oncomplete=()=>{
-     if(paper?.start!==session.start)return;
-     paper.answers[i].recording=true;savePaper();
+     if(current?.start===session.start){
+      current.answers[i].recording=true;savePaper();
+     }else if(session.finished){
+      session.answers[i].recording=true;archive.save(session).catch(archive.warn);
+     }
      if(location.hash==='#mock'&&paper.finished)refresh();
     };
     tx.onabort=()=>toast('录音未保存，请检查本机存储空间');
@@ -293,7 +340,9 @@ const Mock=(()=>{
   }catch{toast('无法读取本题录音')}
  }
  function init(){
+  archive=MockHistory({result,popup,begin,pending,time});
   restore();schedule();
+  if(current?.finished)archive.save(current).catch(archive.warn);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   window.addEventListener('storage',e=>{
    if(e.key!==storage||volatile)return;

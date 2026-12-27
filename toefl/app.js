@@ -164,10 +164,10 @@ function stats(){
  const days=Object.values(db.days);
  const total=k=>days.reduce((s,d)=>s+(d[k]||0),0);
  list=db.recent.map(id=>byId[id]).filter(Boolean);
- return `<h1>学习记录</h1><p class="lead muted">数据保存在当前浏览器。正确率只统计客观题提交，包含重练。</p>
+ return `<div class="heading"><h1>学习记录</h1><a class="btn" href="#mock/history">${icon('bars',16)} 模考历史</a></div><p class="lead muted">当前浏览器中的日常练习数据。模考单独统计，日常正确率只统计客观题提交，包含重练。</p>
  <div class="panel metrics block">${[[days.length,'学习天数'],[total('count'),'累计作答'],[recorded().length,'已练题目'],[ratio(total('right'),total('objective')),'客观题正确率']].map(([n,s])=>`<div><b>${n}</b><small>${s}</small></div>`).join('')}</div>
  <div class="block subjects">${subjectCards()}</div>
- <div class="heading block"><h2>最近练习</h2>${action('backup','导出学习数据','inline')}</div>
+ <div class="heading block"><h2>最近练习</h2>${action('backup','导出日常练习','inline')}</div>
  ${list.length?itemList():empty('还没有作答记录','从今天的训练计划开始。',action('daily','开始练习','btn primary'))}`;
 }
 function settings(){
