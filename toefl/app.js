@@ -32,7 +32,7 @@ const icons={
 const icon=(k,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${k==='play'||k==='stop'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const action=(cmd,label,cls='btn')=>`<button class="${cls}" data-do="${esc(cmd)}">${label}</button>`;
 const ext=(link,title,cls='inline')=>`<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(link)}">${esc(title)} ${icon('link',14)}</a>`;
-const navs={home:['home','今日学习'],bank:['grid','练习题库'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
+const navs={home:['home','今日学习'],bank:['grid','练习题库'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
 const subIcons=['read','headset','mic','edit'];
 const sourceName=n=>n===0?'FluentLab 原创':n===6?'Tatoeba 复述':`Fluova · 第 ${n} 套`;
 const own = bank.flatMap((rows,t)=>rows.map(([text,b,c,d],i)=>{
@@ -104,7 +104,7 @@ function home(){
  <h1>${ok?'今日目标已达成！':'今日训练计划'}</h1>
  <p>已完成 <b>${n}</b> / ${db.target} 题 <i></i> ${ok?'保持节奏，明天继续':'听说读写综合练习'}</p>
  ${meter(n,db.target)}
- ${action('daily',label+icon('arrow',20),'btn primary start')}
+ <div class="flex">${action('daily',label+icon('arrow',20),'btn primary start')}<a class="btn mock-entry" href="#mock">${icon('clock',18)} ${Mock.pending()?'继续模考':'正式模考'}</a></div>
  </section>`;
  const resume=last&&byId[last.ids[last.i]]?`<div class="resume">${icon('clock')}<b>上次练到</b> ${esc(last.name)} · 第 ${last.i+1} 题 ${action('resume:'+lastKey,'继续 '+icon('arrow',16),'inline')}</div>`:'';
  return h+resume+`<section class="block"><div class="heading"><h2>专项练习</h2><a href="#bank" class="inline">全部题型 ${icon('go',15)}</a></div><div class="subjects">${subjectCards()}</div></section>
@@ -228,7 +228,7 @@ function audioBlock(q){
  ${action('listen',icon('volume',21)+' 播放音频','btn primary listen')}
  <div class="wave" aria-hidden="true">${Array.from({length:48},(_,i)=>`<i style="height:${7+Math.abs(Math.sin(43*i)*Math.sin(i*.36))*30}px"></i>`).join('')}</div>
  ${rateSelect('speed')}</div>
- <details id="transcript"><summary>查看原文</summary><div class="english">${esc(transcript(q))}</div></details>`
+ ${Mock.testing()?'':`<details id="transcript"><summary>查看原文</summary><div class="english">${esc(transcript(q))}</div></details>`}`
 }
 function fillBox(q){
  return `<div class="english passage fill">${splitBlanks(q.txt).map((w,i)=>{
@@ -273,11 +273,15 @@ function questionBody(q){
  if(q.opts)body+=`<div class="choices">${q.opts.map((o,i)=>`<button class="choice english${ans.option===i?' chosen':''}" data-do="opt:${i}" aria-keyshortcuts="${'ABCD'[i]}" aria-pressed="${ans.option===i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
  if(q.t===9)body+=`<p class="muted">点击词块完成回答，点击已选词块可以撤回。${q.extra?.length?'有多余词块。':''}</p><div id="arrange">${sentence(q)}</div>`;
  if(q.t>=10)body+=paneTitle(q.t===10?'撰写邮件':'参与讨论 · 建议至少 100 词',`建议 ${q.t===10?7:10} 分钟`)+`<textarea id="essay" spellcheck="false" aria-label="英文作答" placeholder="Write your response here…">${esc(ans.essay)}</textarea><small class="counter"><span id="wc">${countWords(ans.essay)} 词</span> · 自动保存草稿</small>`;
- if(q.t===7||q.t===8)body+=paneTitle('录音作答',q.t===8?'建议 45 秒':'')+`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题'}</h3><p class="muted">可直接开口练习，也可录音后回听。离开本题时录音会清除。</p>
+ if(q.t===7||q.t===8){
+  const tip=Mock.testing()?'录音仅保存在本机。请在切题前停止录音，也可在下方填写口述内容。':'可直接开口练习，也可录音后回听。离开本题时录音会清除。';
+  body+=paneTitle('录音作答',q.t===8?'建议 45 秒':'')+`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题'}</h3><p class="muted">${tip}</p>
  <div class="flex">${action('record',icon('mic')+' 开始录音','btn record')}<span id="recordTime"></span><audio controls hidden></audio></div></div>`;
+  if(Mock.testing())body+=`<textarea id="mock-speech" aria-label="口述内容" placeholder="可选填口述内容…">${esc(ans.speech)}</textarea>`;
+ }
  return `<div class="qbody${material?' split':''}">
  ${material?`<section class="paper material" tabindex="0" aria-label="题目材料">${material}</section>`:''}
- <section class="paper response" aria-label="作答区">${body}${self(q)?Coach.panel(q):''}<div id="feedback" role="status"></div></section></div>`;
+ <section class="paper response" aria-label="作答区">${body}${self(q)&&!Mock.testing()?Coach.panel(q):''}<div id="feedback" role="status"></div></section></div>`;
 }
 function shortcuts(q){
  if(!q.opts&&!q.words)return '';
@@ -307,7 +311,7 @@ function drawQuestion(){
  item=byId[run.ids[run.i]];
  reviewing=false;
  const q=item;
- ans=run.answer||{option:null,order:[],tiles:shuffled([...(q.parts||[]),...(q.extra||[])]),gaps:(q.words||[]).map(()=>''),essay:db.drafts[q.id]||''};
+ ans=run.answer||{option:null,order:[],tiles:shuffled([...(q.parts||[]),...(q.extra||[])]),gaps:(q.words||[]).map(()=>''),essay:Mock.active()?'':db.drafts[q.id]||''};
  opened=Date.now();
  const starred=db.favorites.includes(q.id);
  document.body.classList.add('in-exam');
@@ -331,11 +335,13 @@ function drawQuestion(){
  </div>`;
  window.scrollTo(0,0);
  if($('.passage-jump'))setupPassageJump();
+ if(Mock.active())return Mock.decorate();
  elapsedTimer=setInterval(()=>{if($('#elapsed'))$('#elapsed').textContent=fmt(Math.floor((Date.now()-opened)/1000))},1000);
  if(run.checked)showFeedback();
  else if(q.words&&matchMedia('(pointer:fine)').matches)$('.fill .gap:enabled')?.focus({preventScroll:true});
 }
 function storeAnswer(){
+ if(Mock.active())return Mock.store();
  run.answer=ans;
  if(item.t>=10)db.drafts[item.id]=ans.essay;
  save();
@@ -363,7 +369,7 @@ function showFeedback(){
  clearInterval(elapsedTimer);
  reviewing=true;
  if(!run.checked)run.elapsed=Math.floor((Date.now()-opened)/1000);
- $('#elapsed').textContent=fmt(run.elapsed||0);
+ if($('#elapsed'))$('#elapsed').textContent=fmt(run.elapsed||0);
  $('.key-tips').innerHTML=item.opts||item.words?'<span><kbd>Enter</kbd> '+(run.i+1<run.ids.length?'下一题':'查看结果')+'</span>':'';
  const q=item,g=grade(q,ans);
  let ok=g,correctText='';
@@ -383,6 +389,7 @@ function showFeedback(){
    if(i===q.correct) el.classList.add('good');
    else if(i===ans.option)el.classList.add('bad');
   });
+  if(ans.option===null)$('#pick-state').textContent='未作答';
   correctText=`正确答案 · ${'ABCD'[q.correct]}<div class="english">${esc(q.opts[q.correct])}</div>`;
  }
  if(q.parts)correctText='参考语序<div class="english">'+esc(answerText(q))+'</div>';
@@ -399,7 +406,7 @@ function showFeedback(){
   run.checked=true;run.answer=ans;
   if(!self(q))commit(ok);else save();
  }
- $('#feedback').scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(!Mock.active())$('#feedback').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function submit(){
  if(recorder?.state==='recording')return toast('请先停止录音');
@@ -458,7 +465,7 @@ function listen(){
  if(utterance)return stopSpeaking();
  if(recorder?.state==='recording')return toast('请先停止录音');
  $('audio')?.pause();
- const fallback=()=>{stopSpeaking();$('#transcript').open=true;toast('英语朗读不可用，已为你展开原文。可检查设备语音设置。')};
+ const fallback=()=>{stopSpeaking();if(!$('#transcript'))return toast('朗读不可用，请检查设备的英文语音设置');$('#transcript').open=true;toast('英语朗读不可用，已为你展开原文。可检查设备语音设置。')};
  if(!synth||!window.SpeechSynthesisUtterance)return fallback();
  const voices=synth.getVoices().filter(v=>/^en\b/i.test(v.lang));
  const lines=item.audio.flatMap(([text,speaker])=>text.split(/(?<=[.?!])\s+(?=[A-Z])/).map(line=>[line,speaker]));
@@ -496,6 +503,7 @@ async function record(){
   if(request!==requestNo||reviewing){stopTracks(stream);return}
   $('audio').pause();
   const rec=new MediaRecorder(stream),chunks=[],started=Date.now();
+  Mock.capture(rec,chunks);
   recorder=rec;
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   rec.onstop=()=>{
@@ -525,6 +533,7 @@ function backup(){
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function render(){
+ Mock.leave();
  stopMedia();item=null;
  document.body.classList.remove('in-exam');
  dialog.close();
@@ -537,6 +546,7 @@ function render(){
  const active=path==='practice'?run.back.split('/')[0].slice(1):path;
  $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}${text}</a>`).join('');
  document.title=(navs[path]?.[1]||'练习中')+' · FluentLab';
+ if(path==='mock')return Mock.render(subpath);
  if(path==='practice'){drawQuestion();return}
  if(path!=='bank'){filterSrc=filterStatus='all';searchText=''}
  page=0;
@@ -592,9 +602,10 @@ document.addEventListener('keydown',e=>{
   }
  }
  if(e.key!=='Enter'||e.shiftKey)return;
- if(e.target!==document.body&&!e.target.matches('.fill .gap,.choice.chosen,.actions [data-do="next"],.actions [data-do="submit"]'))return;
+ if(e.target!==document.body&&!e.target.matches('.fill .gap,.choice.chosen,.actions [data-do="next"],.actions [data-do="submit"],.actions [data-do="mockNext"]'))return;
  e.preventDefault();
  if(e.repeat)return;
+ if(Mock.active())return Mock.next();
  if(reviewing){
   advance();
   $('.fill .gap')?.focus();
@@ -619,6 +630,7 @@ document.addEventListener('compositionend',e=>{
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='query'){searchText=el.value;page=0;results()}
+ if(el.id==='mock-speech'){ans.speech=el.value;storeAnswer()}
  if(el.id==='essay'){ans.essay=el.value;$('#wc').textContent=countWords(el.value)+' 词';storeAnswer();Coach.edited()}
  if(el.matches('.gap')&&!e.isComposing)updateGap(el);
 });
@@ -634,6 +646,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');
  if(!b||b.disabled)return;
  const [cmd,key]=b.dataset.do.split(':'),i=Number(key);
+ if(cmd.startsWith('mock'))return Mock.click(cmd,i);
  switch(cmd){
   case 'change':{
    const exclude=$$('#picks .row').map(r=>Number(r.dataset.do.split(':')[1]));
@@ -701,4 +714,4 @@ $('[data-do="settings"]').innerHTML=icon('gear',21);
 window.addEventListener('hashchange',render);
 window.addEventListener('pagehide',stopMedia);
 window.addEventListener('pageshow',e=>{if(e.persisted)render()});
-synth?.getVoices();Coach.init();render();
+synth?.getVoices();Coach.init();Mock.init();render();
