@@ -255,7 +255,8 @@ function questionBody(q){
  if(q.audio)body+=audioBlock(q);
  if(q.txt)body+=`<div class="english passage">${esc(q.txt)}</div>`;
  if(q.q)body+=`<h3 class="english">${esc(q.q)}</h3>`;
- if(q.opts)body+=`<div class="choices">${q.opts.map((o,i)=>action('opt:'+i,`<i>${'ABCD'[i]}</i><span>${esc(o)}</span>`,'choice english'+(ans.option===i?' chosen':''))).join('')}</div>`;
+ if(q.opts)body+=`<small class="choice-hint">${q.audio?'P 播放或停止 · ':''}A–D 选择或改选 · 回车提交，再按回车继续</small>
+ <div class="choices">${q.opts.map((o,i)=>`<button class="choice english${ans.option===i?' chosen':''}" data-do="opt:${i}" aria-keyshortcuts="${'ABCD'[i]}" aria-pressed="${ans.option===i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
  if(q.t===9) body+=`<p class="muted">点击词块完成回答，点击已选词块可以撤回。${q.extra?.length?'有多余词块。':''}</p><div id="arrange">${sentence(q)}</div>`;
  if(q.t>=10)body+=`<div class="heading writing"><b>${q.t===10?'撰写邮件':'参与讨论 · 建议至少 100 词'}</b><small>建议 ${q.t===10?7:10} 分钟</small></div><textarea id="essay" spellcheck="false" aria-label="英文作答" placeholder="Write your response here…">${esc(ans.essay)}</textarea><small class="counter"><span id="wc">${countWords(ans.essay)} 词</span> · 自动保存草稿</small>`;
  if(q.t===7||q.t===8)body+=`<div class="speak"><h3>${q.t===7?'请尽量准确地复述原句':'请用英语回答问题 · 建议 45 秒'}</h3><p class="muted">可直接开口练习，也可录音后回听。离开本题时录音会清除。</p>
@@ -516,9 +517,28 @@ function backToPreviousGap(e){
 }
 document.addEventListener('keydown',e=>{
  if(e.key==='Backspace'&&!e.ctrlKey&&!e.altKey&&!e.metaKey)backToPreviousGap(e);
- if(e.key!=='Enter'||!item?.words||dialog.open||e.defaultPrevented||e.isComposing||e.keyCode===229)return;
- if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
- if(e.target!==document.body&&!e.target.matches('.fill .gap,.actions [data-do="next"]'))return;
+ if(!(item?.words||item?.opts)||dialog.open||e.defaultPrevented||e.isComposing||e.keyCode===229)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable)return;
+ if(item.opts&&!e.target.closest('input,textarea,select')){
+  const key=e.key.toUpperCase();
+  if(key==='P'&&item.audio){
+   e.preventDefault();
+   if(!e.repeat)listen();
+   return;
+  }
+  if(!reviewing&&/^[A-D]$/.test(key)){
+   const option=$$('.choices .choice')['ABCD'.indexOf(key)];
+   if(!option)return;
+   e.preventDefault();
+   if(!e.repeat){
+    option.click();
+    option.focus();
+   }
+   return;
+  }
+ }
+ if(e.key!=='Enter'||e.shiftKey)return;
+ if(e.target!==document.body&&!e.target.matches('.fill .gap,.choice.chosen,.actions [data-do="next"],.actions [data-do="submit"]'))return;
  e.preventDefault();
  if(e.repeat)return;
  if(reviewing){
@@ -603,7 +623,12 @@ document.addEventListener('click',e=>{
    save();toast(on?'已加入我的收藏':'已取消收藏');break;
   }
   case 'opt':
-   ans.option=i;$$('.choice').forEach((el,j)=>el.classList.toggle('chosen',i===j));storeAnswer();break;
+   ans.option=i;
+   $$('.choice').forEach((el,j)=>{
+    el.classList.toggle('chosen',i===j);
+    el.setAttribute('aria-pressed',i===j);
+   });
+   storeAnswer();break;
   case 'tile':case 'drop':
    if(cmd==='drop')ans.order.splice(i,1);
    else if(ans.order.length<item.parts.length)ans.order.push(i);
