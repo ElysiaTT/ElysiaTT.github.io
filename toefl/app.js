@@ -174,7 +174,8 @@ function settings(){
  dialog.innerHTML=`<div class="heading"><h2>练习设置</h2>${action('close',icon('close'),'circle')}</div>
  <label>每日目标<select id="target">${[4,8,12,16,20].map(n=>`<option value="${n}" ${n===db.target?'selected':''}>${n} 题</option>`).join('')}</select></label>
  <label>英语朗读速度${rateSelect('settings-rate')}</label>
- <p class="muted">完成任意练习都会计入每日目标。口语录音仅用于当题回放，离开题目后释放。答题进度与写作内容保存在此浏览器。</p>
+ <p class="muted">任意练习都计入每日目标。答题进度与作文保存在此浏览器。录音仅在主动转写时发送到百炼，离开本题后本页释放录音。</p>
+ ${action('connection','AI 批改设置 '+icon('arrow',16),'inline ai-settings')}
  ${action('saveSettings','保存设置','btn primary')}`;
  dialog.showModal();
 }
@@ -282,6 +283,7 @@ function drawQuestion(){
  <div class="panel question"><div class="qhead">${typeLogo(q.t)}<div class="grow"><h2>${types[q.t][1]}</h2><small>${types[q.t][2]} · ${sourceName(q.src)}</small></div>
  <button class="circle star ${starred?'filled':''}" data-do="star" aria-pressed="${starred}" aria-label="收藏题目" title="收藏题目">${icon('star',22)}</button></div>
  <div class="qbody">${questionBody(q)}</div>
+ ${self(q)?Coach.panel(q):''}
  <div id="feedback" role="status"></div>
  <div class="actions">${action('skip','稍后再练','inline')}${action('submit',self(q)?'查看参考与自评':'提交答案','btn primary')}</div>
  </div><div class="credit">${credit(q)}</div></div>`;
@@ -334,7 +336,7 @@ function showFeedback(){
  if(q.audio)$('#transcript').open=true;
  if(q.sample)correctText=`${q.t>=10&&q.src===0&&Number(q.id.split('-')[2])>=4?'示例句 · 可沿这个思路展开':'参考表达'}<div class="english">${esc(q.sample)}</div>`;
  if(q.t===7)correctText=`<div class="english">${esc(transcript(q))}</div>`;
- $$('.gap,.choice,.tile,textarea').forEach(el=>el.disabled=true);
+ $$('.gap,.choice,.tile,#essay').forEach(el=>el.disabled=true);
  const advice=q.why||interviewTips[q.tip]||'';
  $('#feedback').innerHTML=`<div class="feedback ${ok===false?'miss':''}"><h3>${ok===null?'对照自评':ok?'回答正确':'需要再练习'}</h3>
  ${correctText} ${advice?`<p>${esc(advice)}</p>`:''}
@@ -389,6 +391,7 @@ function stopSpeaking(){
  if($('.listen'))$('.listen').innerHTML=icon('volume',21)+' 播放音频';
 }
 function stopMedia(){
+ Coach.reset();
  stopSpeaking();clearInterval(elapsedTimer);clearInterval(recordTimer);requestNo++;
  if(recorder){
   recorder.onstop=null;
@@ -445,11 +448,13 @@ async function record(){
    clearInterval(recordTimer);stopTracks(stream);
    if(request!==requestNo)return;
    if(recUrl)URL.revokeObjectURL(recUrl);
-   recUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));
+   const blob=new Blob(chunks,{type:rec.mimeType});
+   Coach.recorded(blob);
+   recUrl=URL.createObjectURL(blob);
    const audio=$('audio');audio.src=recUrl;audio.hidden=false;
    button.innerHTML=icon('repeat',17)+' 重新录音';button.classList.remove('red');
   };
-  rec.start();button.innerHTML=icon('stop',16)+' 停止录音';button.classList.add('red');
+  rec.start();Coach.recorded(null);button.innerHTML=icon('stop',16)+' 停止录音';button.classList.add('red');
   $('#recordTime').textContent='00:00';
   recordTimer=setInterval(()=>{
    const n=Math.floor((Date.now()-started)/1000);
@@ -488,7 +493,7 @@ function render(){
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='query'){searchText=el.value;page=0;results()}
- if(el.id==='essay'){ans.essay=el.value;$('#wc').textContent=countWords(el.value)+' 词';storeAnswer()}
+ if(el.id==='essay'){ans.essay=el.value;$('#wc').textContent=countWords(el.value)+' 词';storeAnswer();Coach.edited()}
  if(el.matches('.gap')){ans.gaps[el.dataset.index]=el.value;storeAnswer()}
 });
 document.addEventListener('change',e=>{
@@ -510,6 +515,7 @@ document.addEventListener('click',e=>{
    $('#picks').innerHTML=ids.slice(0,3).map(t=>topicRow(t,'5 题')).join('');break;
   }
   case 'settings':settings();break;
+  case 'connection':Coach.settings();break;
   case 'close':dialog.close();break;
   case 'saveSettings':
    db.target=Number($('#target').value);db.rate=Number($('#settings-rate').value);
@@ -563,4 +569,4 @@ $('[data-do="settings"]').innerHTML=icon('gear',21);
 window.addEventListener('hashchange',render);
 window.addEventListener('pagehide',stopMedia);
 window.addEventListener('pageshow',e=>{if(e.persisted)render()});
-synth?.getVoices();render();
+synth?.getVoices();Coach.init();render();

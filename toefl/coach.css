@@ -1,0 +1,60 @@
+/* Optional speaking and writing feedback */
+.tools .ai-entry,.coach-title{display:flex;align-items:center;justify-content:center;gap:8px;color:#125941;font-weight:700}
+.tools .ai-entry{width:auto;border-radius:18px;background:#edf6f0;border:1px solid #dfebe4;white-space:nowrap;font-size:13px;padding:6px 12px;height:35px}
+.ai-entry span{height:7px;width:7px;border-radius:50%;background:#95aca2}
+.ai-entry.online span{background:#199258;box-shadow:0 0 0 3px #d3eadd}
+.coach,.coach-info{background:#f1f8f5;border-radius:16px;border:1px solid #d7e8e0;padding:20px;margin-top:22px}
+.coach-title{font-size:17px;justify-content:flex-start}
+.coach .heading{margin-bottom:12px}
+.coach small{font-size:13px;line-height:1.6}
+.coach-tools{gap:10px;margin:12px 0 8px}
+.coach-tools select{min-height:43px}
+.coach-tools .btn{color:var(--green)}
+.coach .speech-label{display:flex;align-items:center;justify-content:space-between;margin:17px 0 8px;font-weight:650}
+.speech-label small{font-weight:500}
+#spoken{min-height:114px;display:block;font-size:16px;line-height:1.6}
+.coach-submit{display:flex;gap:14px;align-items:center}
+#comparison+.coach-submit{margin-top:16px}
+.coach .btn:disabled,.record:disabled{opacity:.6;cursor:progress}
+.coach-status:not(:empty){margin-top:14px;font-size:14px;line-height:1.8}
+.coach-status button{margin-left:14px;text-decoration:underline}
+.coach-result{border-top:1px solid #cdded5;margin-top:20px;overflow-wrap:anywhere}
+.coach-result h3{font-size:16px;color:var(--green);margin:18px 0 7px}
+.coach-result p{line-height:1.85}
+.coach-result ol{padding:0;list-style:none;margin:0}
+.coach-result li,.match{background:white;border-radius:12px;padding:13px 16px;margin-top:10px}
+.coach-result li p{font-size:14px;color:#485f54;margin-top:5px}
+.changes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font:16px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
+.coach del{color:#973724;background:#ffefe8}
+.coach ins{color:#116744;background:#ddf5e2}
+.changes del,.changes ins{min-width:0}
+.match .english{margin:6px 0}
+.coach-result .heading{align-items:baseline;margin-bottom:0}
+.coach-result small{margin-top:15px}
+#rewrite{padding:15px 18px;border-radius:12px;background:white;font-size:16px;user-select:text}
+.ai-settings,.coach-links .inline{color:var(--green)}
+.ai-settings{margin-top:12px}
+.coach-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.coach-info{font-size:14px;margin:14px 0;padding:12px}
+.instructions{padding-left:20px;font-size:14px}
+.instructions li+li{margin-top:8px}
+.instructions code{overflow-wrap:anywhere}
+dialog h2 svg{margin-right:6px;color:var(--green)}
+@media(max-width:950px){
+ nav{gap:16px}
+ .tools{gap:5px}
+ .tools .ai-entry{font-size:12px;padding:6px 9px}
+}
+@media(max-width:810px) and (min-width:761px){nav{gap:10px}.bar{gap:4px}}
+@media(max-width:570px){
+ .coach{padding:14px;margin-left:-5px;margin-right:-5px}
+ .coach-title{font-size:16px}
+ .coach-submit{align-items:flex-start;gap:8px;flex-direction:column}
+ .coach small{font-size:12px}
+ .coach-tools select{flex:1;min-width:130px;padding:9px 5px}
+ .coach .btn{padding:9px 12px}
+ .match,.coach-result li{padding:10px}
+ .coach .heading{gap:4px}
+ .speech-label{flex-wrap:wrap}
+ .coach-info{margin:10px 0}
+}
