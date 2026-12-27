@@ -175,8 +175,12 @@ dialog .btn{margin-top:24px;width:100%}
 .red{color:#bb3c25}
 .fill{margin-top:12px;line-height:2.2}
 .word{display:inline-block;white-space:nowrap}
-.gap{display:inline-block;min-width:1.3ch;padding:0 1px;line-height:1.45;background:transparent;border:0;border-bottom:2px solid #81af9e;border-radius:3px 3px 0 0;color:var(--green);font-family:monospace;text-align:center}
-.gap::placeholder{color:#89ada1}
+.slots{position:relative;display:inline-block;line-height:1}
+.gap{font:17px/1.55 Consolas,monospace;letter-spacing:6px;text-align:left;width:calc(var(--count) * (1ch + 6px) + 4px);padding:0 0 0 3px;background:transparent;border:0;border-radius:4px;color:var(--green)}
+.gap-lines{pointer-events:none;position:absolute;inset:auto 4px 0 0;display:flex;color:#518a77}
+.gap-lines i{flex:1;margin:0 2px;border-bottom:2px solid currentColor}
+.gap:focus+.gap-lines,.gap.good+.gap-lines{color:var(--green)}
+.gap.bad+.gap-lines{color:#ad3521}
 .sentence,.tiles{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:20px 0}
 .sentence{background:#f5f8f6;padding:18px;min-height:90px;border-radius:12px}
 .tile,.blank{min-height:38px;padding:4px 12px;border-radius:8px;background:white;box-shadow:0 2px 0 #d8e1dc;font-size:16px}

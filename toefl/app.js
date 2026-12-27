@@ -235,7 +235,8 @@ function fillBox(q){
   if(i%2===0)return esc(w);
   const prefix=w.split('_')[0];
   const len=w.length-w.indexOf('_'),n=(i-1)/2;
-  return `<span class="word">${esc(prefix)}<input class="gap" data-index="${n}" aria-label="第 ${n+1} 空，填写剩余 ${len} 个字母" size="${len}" style="width:${len+.4}ch" placeholder="${'_'.repeat(len)}" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(ans.gaps[n])}"></span>`;
+  const lines='<i></i>'.repeat(len);
+  return `<span class="word">${esc(prefix)}<span class="slots" style="--count:${len}"><input class="gap" data-index="${n}" aria-label="第 ${n+1} 空，填写剩余 ${len} 个字母" maxlength="${len}" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(ans.gaps[n])}"><span class="gap-lines" aria-hidden="true">${lines}</span></span></span>`;
  }).join('')}</div>`
 }
 function sentence(q){
