@@ -29,3 +29,7 @@ TOEFL® and TOEFL iBT® are registered trademarks of ETS. This independent pract
 ## 单词补全专项
 
 [词表、释义、语境来源及许可](VOCAB.md)
+
+## 专项训练中心
+
+长难句拆解的 24 句和同义替换的 64 题由 FluentLab 编写，见 `drill-bank.js`。听力精听和口语跟读分别取自本站第 4 至第 7 类听力题和第 8 类听后复述题，按句切分、去重、分组。保留原有来源与许可。Fluova 语句与改编内容继续按 CC BY-SA 4.0 共享。设备生成朗读示范，跟读自评与逐词匹配仅供练习。

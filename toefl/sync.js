@@ -91,8 +91,8 @@ const Sync=(()=>{
    out.days[date]=Object.fromEntries(fields.map((f,i)=>[f,values(cells).reduce((a,c)=>a+c[i],0)]));
   }
   for(const [q,mark] of entries(right.marks))if(!out.marks[q]||out.marks[q].ts<mark.ts)out.marks[q]=mark;
-  // Vocabulary scheduling and stars are independent, including explicit unstars.
-  for(const field of ['vocab','wordStars','wordExclusions']){
+  // Resolve independent records per word or drill, including explicit unstars.
+  for(const field of ['vocab','wordStars','wordExclusions','drills']){
    if(!right[field])continue;
    const rows=out[field]??={};
    for(const [w,v] of entries(right[field])){
@@ -141,10 +141,14 @@ const Sync=(()=>{
   for(const v of values(d.marks))check(number(v.ts));
   for(const v of values(d.drafts))check(typeof v==='string');
   for(const [date,v] of entries(d.days))check(/^\d{4}-\d\d-\d\d$/.test(date)&&fields.every(k=>number(v[k])));
-  for(const field of ['vocab','wordStars','wordExclusions']){
+  for(const field of ['vocab','wordStars','wordExclusions','drills']){
    if(!Object.hasOwn(d,field))continue;
    check(d[field]&&typeof d[field]==='object'&&!Array.isArray(d[field]));
    for(const [w,v] of entries(d[field])){
+    if(field==='drills'){
+     check(/^(listen|shadow|syntax|syn)-[a-zA-Z0-9_-]{1,140}$/.test(w)&&v&&number(v.ts)&&typeof v.ok==='boolean');
+     continue;
+    }
     check(/^[a-z]{2,40}$/.test(w)&&v&&number(v.ts));
     if(field==='wordExclusions')check(typeof v.on==='boolean'&&number(v.removedAt));
     else if(field==='wordStars')check(typeof v.on==='boolean');
@@ -466,7 +470,7 @@ const Sync=(()=>{
   window.scrollTo(0,0);
   view.innerHTML=`<div id="sync-panel">
    <div class="heading"><h1>同步与备份</h1><a class="inline" href="#stats">${icon('back',16)} 学习记录</a></div>
-   <p class="lead muted">合并日常练习、背词进度、已移除词、错题、收藏、草稿和已交卷的模考。进行中的模考请在原设备完成。</p>
+   <p class="lead muted">合并日常练习、专项训练、背词进度、已移除词、错题、收藏、草稿和已交卷的模考。进行中的模考请在原设备完成。</p>
    <div class="sync-columns"><section class="panel">
     <h2>跨设备同步</h2><a class="inline repo-link" href="https://github.com/${repo}" target="_blank" rel="noreferrer">${repo} ${icon('link',14)}</a>
     <div class="sync-notice" role="status"><b id="sync-result"></b><small id="sync-time"></small></div>

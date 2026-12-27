@@ -185,6 +185,7 @@ const Coach=(()=>{
   audioBlob=blob;
   if($('#spoken')){
    $('#spoken').value='';
+   if(item?.kind==='shadow')Train.saveSpoken('');
    $('#asr-result').textContent='可手动修正转写';
    edited();
   }
@@ -223,6 +224,7 @@ const Coach=(()=>{
     $('#spoken').value=data.text;
     $('#asr-result').textContent=(path==='offline'?'本机 Vosk':'Paraformer')+' · 可编辑';
     $('#report').replaceChildren();compare();
+    if(q.kind==='shadow')Train.saveSpoken(data.text);
    }else present(data);
    const target=asr?$('#spoken'):$('#report');
    target.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -261,5 +263,17 @@ const Coach=(()=>{
    case 'copy':try{await navigator.clipboard.writeText($('#rewrite').textContent);toast('已复制')}catch{toast('请选中参考表达，手动复制')}break;
   }
  });
- return {init,panel,settings,edited,recorded,reset};
+ async function explain(prompt,answer,node){
+  if(!auth){settings();return}
+  if(job)return;
+  const ctl=job=new AbortController(),limit=setTimeout(()=>ctl.abort(),105000);
+  node.textContent='正在分析你的句子结构…';
+  try{
+   const data=await request('feedback',{task:'syntax',prompt,answer},ctl.signal);
+   if(ctl===job)node.innerHTML=`<b>结构讲解</b><p>${esc(data.summary)}</p><p class="english">${esc(data.rewrite)}</p><small>${esc(data.next)}</small>`;
+  }catch(e){
+   if(ctl===job)node.textContent=ctl.signal.aborted?'已超时，请重试。':e.message;
+  }finally{clearTimeout(limit);if(job===ctl)job=null}
+ }
+ return {init,panel,settings,edited,recorded,reset,align,tokens,explain};
 })();

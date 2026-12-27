@@ -27,3 +27,7 @@
 若需要离线模式，安装 Python 包 `vosk`，从 [Vosk 英语模型列表](https://alphacephei.com/vosk/models)下载 `vosk-model-small-en-us-0.15`（Apache 2.0）。在仓库的同级目录创建 `fluentlab-tools`，将同名模型文件夹解压进去。启动脚本优先选择此目录下 `ai-env` 虚拟环境的 Python。缺少模型时仍可使用云转写和手动输入。
 
 [Paraformer 接口文档](https://help.aliyun.com/zh/model-studio/websocket-for-paraformer-real-time-service) · [千问兼容接口文档](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope)
+
+## 专项训练
+
+长难句的分层讲解直接在页面显示。可选的「AI 进一步讲解」会将原句和选中的意群发给百炼 Qwen Plus，可能计费。更新后如果本机助手已在运行，请重新启动以加载新任务与静态资源。跟读可先手动记录口述或使用离线转写。跟读匹配只核对文字，发音和停顿可通过「示范 → 我的录音」自行对照。专项录音在切换题目后释放，专项本组进度和文字暂存在当前标签页，已提交的每题最新结果可随学习记录备份和同步。

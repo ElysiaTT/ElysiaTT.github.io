@@ -32,7 +32,7 @@ const icons={
 const icon=(k,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${k==='play'||k==='stop'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const action=(cmd,label,cls='btn')=>`<button class="${cls}" data-do="${esc(cmd)}">${label}</button>`;
 const ext=(link,title,cls='inline')=>`<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(link)}">${esc(title)} ${icon('link',14)}</a>`;
-const navs={home:['home','今日学习'],bank:['grid','练习题库'],vocab:['read','背单词'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
+const navs={home:['home','今日学习'],train:['repeat','专项训练'],bank:['grid','练习题库'],vocab:['read','背单词'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
 const subIcons=['read','headset','mic','edit'];
 const sourceName=n=>n===0?'FluentLab 原创':n===6?'Tatoeba 复述':`Fluova · 第 ${n} 套`;
 const own = bank.flatMap((rows,t)=>rows.map(([text,b,c,d],i)=>{
@@ -109,7 +109,7 @@ function home(){
  <div class="flex">${action('daily',label+icon('arrow',20),'btn primary start')}<a class="btn mock-entry" href="#mock">${icon('clock',18)} ${Mock.pending()?'继续模考':'正式模考'}</a></div>
  </section>`;
  const resume=last&&byId[last.ids[last.i]]?`<div class="resume">${icon('clock')}<b>上次练到</b> ${esc(last.name)} · 第 ${last.i+1} 题 ${action('resume:'+lastKey,'继续 '+icon('arrow',16),'inline')}</div>`:'';
- return h+resume+`<section class="block"><div class="heading"><h2>专项练习</h2><div class="flex"><a class="inline v-entry" href="#vocab">${icon('read',17)} 单词补全 · 背单词</a><a href="#bank" class="inline">全部题型 ${icon('go',15)}</a></div></div><div class="subjects">${subjectCards()}</div></section>
+ return h+resume+`<section class="block"><div class="heading"><h2>分科练习</h2><div class="flex"><a class="inline v-entry" href="#train">${icon('repeat',17)} 专项训练中心</a><a href="#bank" class="inline">全部题型 ${icon('go',15)}</a></div></div><div class="subjects">${subjectCards()}</div></section>
  <div class="columns block"><section class="panel">
  <div class="heading"><h2>推荐练习</h2>${action('change',icon('repeat',16)+' 换一组','inline')}</div>
  <div id="picks">${picks.slice(0,3).map(t=>topicRow(t,'5 题')).join('')}</div>
@@ -169,6 +169,7 @@ function stats(){
  return `<div class="heading stats-top"><h1>学习记录</h1><div class="flex">${Sync.link()}<a class="btn" href="#mock/history">${icon('bars',16)} 模考历史</a></div></div><p class="lead muted">日常练习与模考单独统计。日常正确率只统计客观题提交，包含重练。</p>
  <div class="panel metrics block">${[[days.length,'学习天数'],[total('count'),'累计作答'],[recorded().length,'已练题目'],[ratio(total('right'),total('objective')),'客观题正确率']].map(([n,s])=>`<div><b>${n}</b><small>${s}</small></div>`).join('')}</div>
  <div class="block subjects">${subjectCards()}</div>
+ ${Train.stats()}
  <div class="heading block"><h2>最近练习</h2>${action('backup','导出日常练习','inline')}</div>
  ${list.length?itemList():empty('还没有作答记录','从今天的训练计划开始。',action('daily','开始练习','btn primary'))}`;
 }
@@ -457,6 +458,7 @@ function stopSpeaking(){
  if($('.listen'))$('.listen').innerHTML=icon('volume',21)+' 播放音频';
 }
 function stopMedia(){
+ Train.stop();
  Coach.reset();
  stopSpeaking();clearInterval(elapsedTimer);clearInterval(recordTimer);requestNo++;
  if(recorder){
@@ -466,16 +468,16 @@ function stopMedia(){
  }
  if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null}
 }
-function listen(){
+function listen(after){
  if(utterance)return stopSpeaking();
  if(recorder?.state==='recording')return toast('请先停止录音');
  $('audio')?.pause();
- const fallback=()=>{stopSpeaking();if(!$('#transcript'))return toast('朗读不可用，请检查设备的英文语音设置');$('#transcript').open=true;toast('英语朗读不可用，已为你展开原文。可检查设备语音设置。')};
+ const fallback=()=>{Train.stop();stopSpeaking();if(!$('#transcript'))return toast('朗读不可用，请检查设备的英文语音设置');$('#transcript').open=true;toast('英语朗读不可用，已为你展开原文。可检查设备语音设置。')};
  if(!synth||!window.SpeechSynthesisUtterance)return fallback();
  const voices=synth.getVoices().filter(v=>/^en\b/i.test(v.lang));
  const lines=item.audio.flatMap(([text,speaker])=>text.split(/(?<=[.?!])\s+(?=[A-Z])/).map(line=>[line,speaker]));
  function speak(){
-  if(!lines.length)return stopSpeaking();
+  if(!lines.length){stopSpeaking();after?.();return}
   const [line,speaker]=lines.shift();
   const code=({au:'AU',uk:'GB',gb:'GB',us:'US'})[speaker?.split(':')[1]]||'US';
   const lang='en-'+code, male=speaker?.startsWith('male');
@@ -512,8 +514,9 @@ async function record(){
   recorder=rec;
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   rec.onstop=()=>{
-   clearInterval(recordTimer);stopTracks(stream);
+   stopTracks(stream);
    if(request!==requestNo)return;
+   clearInterval(recordTimer);
    if(recUrl)URL.revokeObjectURL(recUrl);
    const blob=new Blob(chunks,{type:rec.mimeType});
    Coach.recorded(blob);
@@ -549,8 +552,9 @@ function render(){
   if(!run||!run.ids.every(id=>byId[id])){location.replace('#home');return}
  }
  const active=path==='sync'?'stats':path==='practice'?run.back.split('/')[0].slice(1):path;
- $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}${text}</a>`).join('');
+ $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" aria-label="${text}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}<span class="nav-long">${text}</span><span class="nav-short" aria-hidden="true">${({home:"今日",train:"专项",bank:"题库",vocab:"背词",mock:"模考",wrong:"错题",stats:"记录",links:"资料"})[id]}</span></a>`).join('');
  document.title=(navs[path]?.[1]||'练习中')+' · FluentLab';
+ if(path==='train')return Train.page(subpath);
  if(path==='sync')return Sync.page();
  if(path==='vocab')return Vocab.page(subpath);
  if(path==='mock')return Mock.render(subpath);

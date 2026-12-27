@@ -25,7 +25,8 @@ SESSION = secrets.token_urlsafe(32)
 MODEL_DIR = ROOT.parents[1] / "fluentlab-tools" / "vosk-model-small-en-us-0.15"
 OFFLINE = (MODEL_DIR / "am/final.mdl").is_file() and find_spec("vosk") is not None
 QUOTA = "百炼免费额度已用尽，已按账户设置停止调用。若要继续使用此模型，请在百炼控制台检查免费额度和付费设置。"
-ASSETS = {"index.html", "style.css", "app.js", "bank.js", "practice.js", "resources.js",
+ASSETS = {"train.css", "train.js", "drill-bank.js", "vocab.css", "vocab.js", "words.js", "VOCAB.md", "SOURCES.md",
+          "index.html", "style.css", "app.js", "bank.js", "practice.js", "resources.js",
           "exam.css", "mock.css", "mock.js", "history.js", "sync.js", "sync.css",
           "coach.js", "coach.css", "hike.svg", "logo.svg", "0.svg", "1.svg", "2.svg", "3.svg"}
 
@@ -151,6 +152,7 @@ async def recognize(client, key, host, pcm):
 
 
 TASKS = {
+    "syntax": "长难句分析。prompt 是原句，answer 是学生选出的主句谓语。summary 用中文解释选择的正误、主干、从句、指代和修饰关系，并给出中文译文。rewrite 只输出在原英文句子中用 / 划分意群的结果。corrections 为空数组，next 给一个具体的句法练习建议。",
     "repeat": "听后复述。对照题目原句和作答转写指出具体漏词、多词、替换。rewrite 必须是原句。给出一个分意群复述练法。",
     "interview": "模拟面试。检查是否直接回答问题、例子是否具体、语法和口语表达是否自然。保留说话者本意，给一个适合口头表达的改写。",
     "email": "撰写邮件。逐一核对题目要求、语气、称呼与落款，明确哪项还缺失。保留原意和事实，提供一封自然得体的修改稿。",
