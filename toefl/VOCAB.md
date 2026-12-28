@@ -2,6 +2,12 @@
 
 本站的词汇练习来自公开词表和站内模拟材料，不代表 ETS 官方题库或考试命中率。词书之间共享相同拼写的进度。不同词形分别保留。共 3,827 个不同拼写。
 
+## 个人单词本
+
+「我的单词本」沿用已收藏的单词。点击星标可以收词，取消星标只移出个人单词本。选中练习或模考复盘中的英文单词也可收词。词库外的单词需要自己填写释义，可附例句或笔记。收词支持 2 至 40 个英文字母，不区分大小写。
+
+卡片与单词补全专项共用复习记录、错词与移除状态。启用同步后，收藏、个人词条、学习进度和已移除记录随学习备份一起同步。每日目标、当前词书和学习方式保留在当前设备；未完成的卡片组保留在当前浏览器标签页。
+
 ## 词表与语境
 
 - [New General Service List 1.2](https://www.newgeneralservicelist.com/new-general-service-list) 和 [New Academic Word List 1.2](https://www.newgeneralservicelist.com/new-academic-word-list)，Charles Browne、Brent Culligan、Joseph Phillips。使用两份基本统计 CSV 的词条和排序，统一大小写，剔除无法同时保留词首和挖空的 a、I，得到通用词 2,807 个、学术词 957 个。

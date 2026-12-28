@@ -1,0 +1,328 @@
+'use strict';
+// A separate card session shares stars, exclusions and review dates with spelling.
+function createNotebook({load,get,record,star,excluded,due,mastered,mistake,label,speak,markWord,setExcluded}){
+ const sessionKey='fluentlab-cards-v1',prefKey='fluentlab-card-settings-v1';
+ const decks={mine:'我的单词本',miss:'错词本',core:'原题词',academic:'学术词',general:'通用高频词'};
+ const modes={quiz:'看词选义',flip:'翻卡自测'};
+ const valid=w=>typeof w==='string'&&/^[a-z]{2,40}$/.test(w);
+ const note=w=>Object.hasOwn(db.wordNotes||{},w)?db.wordNotes[w]:null;
+ const entry=w=>get(w)||note(w);
+ const button=(op,html,cls='btn',attrs='')=>`<button type="button" class="${cls}" data-nb="${op}" ${attrs}>${html}</button>`;
+ const sound=w=>button('sound:'+w,icon('volume',20),'circle','aria-label="播放单词发音"');
+ const bookmark=w=>button('star:'+w,icon('star',21),'circle v-fav',`title="${star(w)?'移出单词本':'加入单词本'}" aria-label="${star(w)?'移出单词本':'加入单词本'}" aria-pressed="${star(w)}"`);
+ const tabs=active=>`<div class="nb-top heading"><div class="nb-tabs"><a href="#vocab/book" ${active?'aria-current="page"':''}>单词本</a><a href="#vocab" ${active?'':'aria-current="page"'}>单词补全</a></div><a class="inline" href="#sync">同步与备份 ${icon('go',15)}</a></div>`;
+ let deck='mine',mode='quiz',goal=10,query='',filter='all',offset=0,round;
+ try{
+  const cfg=JSON.parse(localStorage.getItem(prefKey));
+  if(cfg&&Object.hasOwn(decks,cfg.deck)&&Object.hasOwn(modes,cfg.mode)&&[5,10,20,30,50].includes(cfg.goal))({deck,mode,goal}=cfg);
+ }catch{}
+ function preferences(){
+  try{localStorage.setItem(prefKey,JSON.stringify({deck,mode,goal}))}catch{}
+ }
+ function persist(){
+  try{sessionStorage.setItem(sessionKey,JSON.stringify(round))}catch{}
+ }
+ function setStar(w,on){
+  const rows=db.wordStars??={};
+  rows[w]={on,ts:Math.max(Date.now(),(rows[w]?.ts||0)+1)};
+  save();
+ }
+ const allKnown=()=>[...new Set([...WordData.rows.map(r=>r[0]),...Object.keys(db.wordNotes||{}).filter(valid)])];
+ function pool(k=deck){
+  if(k==='mine')return Object.keys(db.wordStars||{}).filter(w=>valid(w)&&star(w)&&entry(w)).sort((a,b)=>db.wordStars[b].ts-db.wordStars[a].ts);
+  if(k==='miss')return allKnown().filter(w=>record(w)?.stage===0);
+  return WordData[k];
+ }
+ const today=w=>record(w)&&dateKey(new Date(record(w).ts))===dateKey();
+ const active=()=>pool().filter(w=>!excluded(w));
+ // A correct answer leaves the mistakes list immediately. Count daily practice across books there.
+ const todayCount=list=>(deck==='miss'?allKnown():list).filter(today).length;
+ function upcoming(){
+  const list=active(),remaining=Math.max(0,goal-todayCount(list));
+  const reviews=list.filter(due).sort((a,b)=>record(a).due-record(b).due);
+  const fresh=list.filter(w=>!record(w));
+  const limit=remaining||goal;
+  return [...reviews,...fresh].slice(0,limit);
+ }
+ function resetList(){query='';filter='all';offset=0}
+ function page(sub){
+  if(!round){
+   try{
+    const r=JSON.parse(sessionStorage.getItem(sessionKey));
+    const known=w=>valid(w)&&entry(w);
+    if(r&&Object.hasOwn(modes,r.mode)&&Object.hasOwn(decks,r.deck)
+     &&Array.isArray(r.ids)&&r.ids.every(known)&&Array.isArray(r.done)&&r.done.length<=r.ids.length
+     &&r.done.every((x,i)=>x.w===r.ids[i]&&typeof x.ok==='boolean')
+     &&(!r.opts||Array.isArray(r.opts)&&r.opts.every(known))
+     &&(!r.result||Number.isSafeInteger(r.result.days)&&typeof r.result.ok==='boolean'))round=r;
+   }catch{}
+  }
+  if(round)pruneRound();
+  if(sub==='cards'&&round)card();
+  else dashboard();
+ }
+ function dashboard(){
+  const list=active(),n=todayCount(list),plan=upcoming(),paused=round&&round.ids.length>round.done.length;
+  const opts=(obj,current)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${current===k?'selected':''}>${v}</option>`).join('');
+  view.innerHTML=`<div class="nb">
+   ${tabs(true)}
+   <div class="nb-main">
+    <section class="nb-plan">
+     <div class="nb-kicker">${icon('read',18)} 今日背词</div>
+     <h1>${decks[deck]}</h1>
+     <div class="nb-progress"><span>${deck==='miss'?'今日各书':'今日已练'} <b>${n}</b> / ${goal} 词</span><small>${n>=goal?'目标达成':list.length+' 词在学'}</small></div>
+     ${meter(n,goal)}
+     <div class="flex">${list.length?button('start',`${plan.length?(n>=goal?'加练':'开始背词')+' · '+plan.length+' 词':'自由复习'} ${icon('arrow',17)}`,'btn primary'):button('add','＋ 添加单词','btn primary')}
+     ${list.some(due)?button('review','到期复习 · '+list.filter(due).length):!list.length?button('try','试背原题词'):''}</div>
+     <div class="nb-paper" aria-hidden="true"><span>Aa</span></div>
+    </section>
+    <section class="panel nb-config">
+     <div class="heading"><h2>学习计划</h2><small>先复习，再学新词</small></div>
+     <label>选择词书<select id="nb-deck">${opts(decks,deck)}</select></label>
+     <label>每天目标<select id="nb-goal">${opts({5:'5 词',10:'10 词',20:'20 词',30:'30 词',50:'50 词'},String(goal))}</select></label>
+     <label>学习方式<select id="nb-mode">${opts(modes,mode)}</select></label>
+    </section>
+   </div>
+   ${paused?`<a class="nb-resume" href="#vocab/cards">${icon('clock',18)} 继续上次 · ${decks[round.deck]} · ${round.done.length+1} / ${round.ids.length} ${icon('go',16)}</a>`:''}
+   <div class="heading block"><h2>词条 <small>${pool().length} 词</small></h2>${button('add','＋ 收词','inline v-entry')}</div>
+   <div class="nb-tools"><label class="search">${icon('search',18)}<input type="search" id="nb-search" aria-label="筛选当前词书" placeholder="在当前词书中查找英文或中文" value="${esc(query)}"></label>
+   <select id="nb-filter" aria-label="筛选学习状态">${opts({all:'全部在学',due:'到期复习',fresh:'未学',learned:'已掌握',removed:'已移除'},filter)}</select></div>
+   <div id="nb-list"></div>
+   <p class="muted nb-foot">点星标收进我的单词本。取消星标会保留学习记录。「已会，不再练」会在各词书中跳过该词，可从「已移除」恢复。答对后按 1、3、7、14、30 天复习。</p>
+  </div>`;
+  renderList();
+ }
+ function renderList(){
+  const term=query.toLowerCase().trim(),keep={all:()=>true,due,fresh:w=>!record(w),learned:mastered};
+  const matches=pool().filter(w=>(filter==='removed'?excluded(w):!excluded(w)&&keep[filter](w))&&(!term||w.includes(term)||entry(w).cn.includes(term)));
+  if(offset>=matches.length)offset=0;
+  const empty=deck==='mine'&&!pool().length&&!term&&filter==='all';
+  const samples=['evidence','adapt','significant','analyze','benefit','impact','method','source'].filter(w=>get(w)&&!excluded(w)).slice(0,4);
+  const rows=matches.slice(offset,offset+12).map(w=>{
+   const {ipa,cn}=entry(w);
+   const status=excluded(w)?'移除于 '+new Date(db.wordExclusions[w].removedAt).toLocaleDateString('zh-CN'):mistake(w)?'错词':due(w)?'待复习':mastered(w)?'已掌握':record(w)?'学习中':'未学';
+   return `<div class="nb-row"><div>${excluded(w)?'<b>'+label(w)+'</b>':button('word:'+w,label(w),'v-term')}${ipa?`<small>/${esc(ipa)}/</small>`:''}</div>${sound(w)}
+    <div class="v-cn">${esc(cn)} ${!get(w)?button('edit:'+w,'编辑','inline v-entry'):''}</div>
+    <small>${status}</small>${bookmark(w)}${excluded(w)?button('restore:'+w,'恢复学习','v-remove'):button('remove:'+w,'已会，不再练','v-remove')}</div>`;
+  }).join('');
+  const emptyView=empty?`<div class="nb-empty"><h3>从第一个生词开始</h3><p>点「收词」添加自己的词，或点下方单词直接加入。练习时选中英文单词也能收藏。</p><div class="flex">${samples.map(w=>button('star:'+w,'＋ '+w,'chip')).join('')}</div></div>`:
+   `<div class="nb-empty">${term?'没有匹配的词。':filter==='removed'?'还没有移除的词。':deck==='miss'?'暂时没有错词。':'当前筛选下暂无词条。'} ${term&&valid(term)?button('edit:'+term,'添加 '+term,'inline v-entry'):''}</div>`;
+  $('#nb-list').innerHTML=`<div class="panel nb-rows">${rows||emptyView}</div>${matches.length>12?`<div class="pagination">${offset?button('prev','上一页'):''}<span>${offset/12+1} / ${Math.ceil(matches.length/12)}</span>${offset+12<matches.length?button('more','下一页'):''}</div>`:''}`;
+ }
+
+ function openEditor(w=''){
+  dialog.classList.remove('mock-wide');
+  dialog.innerHTML=`<form id="nb-editor">
+   <div class="heading"><h2>收进我的单词本</h2>${button('close',icon('close'),'circle','aria-label="关闭"')}</div>
+   <label>英文单词<input required type="text" id="nb-word" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="${esc(w)}" placeholder="输入英文，自动查找站内词库"></label>
+   <div id="nb-found"></div>
+   <div id="nb-custom" hidden>
+    <label>中文释义<input id="nb-cn" maxlength="180" placeholder="请输入词义"></label>
+    <label>例句或笔记（可选）<textarea id="nb-example" maxlength="500" rows="3"></textarea></label>
+   </div>
+   <small id="nb-msg" role="status"></small>
+   <button type="submit" class="btn primary">保存到单词本</button>
+  </form>`;
+  lookup();dialog.showModal();
+  $(w&&!get(w)?'#nb-cn':'#nb-word').focus();
+ }
+ const typed=()=>$('#nb-word').value.trim().toLowerCase();
+ function lookup(){
+  const w=typed(),row=get(w),personal=note(w);
+  $('#nb-found').innerHTML=row?`<b>${label(w)}</b> ${sound(w)} <p>${esc(row.cn)}</p>`:'';
+  $('#nb-custom').hidden=!valid(w)||!!row;
+  $('#nb-cn').value=personal?.cn||'';
+  $('#nb-example').value=personal?.example||'';
+  $('#nb-msg').textContent=!valid(w)?'请输入 2–40 个英文字母。':excluded(w)?'该词已移除，保存后将恢复学习。':star(w)?'已在单词本中，学习进度会保留。':row?'已匹配站内词库。':'可补充自己的释义和例句。';
+ }
+ document.addEventListener('submit',e=>{
+  if(e.target.id!=='nb-editor')return;
+  e.preventDefault();
+  const w=typed(),cn=$('#nb-cn').value.trim(),example=$('#nb-example').value.trim();
+  if(!valid(w))return $('#nb-word').focus();
+  if(!get(w)){
+   if(!cn){$('#nb-msg').textContent='请先填写中文释义。';return $('#nb-cn').focus()}
+   (db.wordNotes??={})[w]={cn,example,ts:Math.max(Date.now(),(note(w)?.ts||0)+1)};
+  }
+  if(excluded(w))setExcluded(w,false);
+  setStar(w,true);
+  dialog.close();
+  if($('#nb-list')){deck='mine';resetList();preferences();dashboard()}
+  if(saved)toast(label(w)+' 已保存到我的单词本');
+ });
+ function pruneRound(){
+  const pos=round.done.length;
+  const prev=round.ids[pos];
+  round.ids=round.ids.filter((w,i)=>i<pos||(!excluded(w)&&(round.deck!=='mine'||star(w))));
+  if(prev!==round.ids[pos])clearAnswer();
+  persist();
+ }
+ function clearAnswer(){
+  delete round.result;delete round.opts;delete round.revealed;delete round.pick;
+ }
+ function start(ids){
+  if(!ids.length)return toast('暂无可练的词');
+  round={deck,mode,ids,done:[]};persist();
+  if(location.hash==='#vocab/cards')card();
+  else location.hash='vocab/cards';
+ }
+ const current=()=>round.ids[round.done.length];
+ function makeOptions(w){
+  const clean=s=>s.replace(/^[a-z.\/ ]+\s*/i,'').split(/[，。；、,;/]/)[0].trim();
+  const used=new Set(),choices=[];
+  function take(k){
+   const cn=clean(entry(k).cn);
+   if(!cn||[...used].some(x=>cn.includes(x)||x.includes(cn)))return;
+   used.add(cn);choices.push(k);
+  }
+  take(w);
+  if(!choices.length)choices.push(w);
+  const pos=entry(w).cn.match(/^[a-z]+\./)?.[0];
+  const rows=shuffled(WordData.rows);
+  for(const same of [true,false]){
+   for(const [k,cn] of rows){
+    if(choices.length===4)return shuffled(choices);
+    if(k!==w&&!excluded(k)&&(!same||!pos||cn.startsWith(pos)))take(k);
+   }
+  }
+  return choices.length===4?shuffled(choices):[];
+ }
+ const returnLink=()=>`<a href="#vocab/book" class="inline">${icon('back',16)} 返回单词本</a>`;
+ function context(w){
+  const d=entry(w);
+  if(!get(w))return d.example?`<p class="nb-example">${esc(d.example)}</p>`:'';
+  const [a,b]=d.sentence.split('~');
+  const src=typeof d.src==='number'?'Tatoeba #'+d.src:byId[d.src]?.src?'Fluova · 第 '+byId[d.src].src+' 套':'FluentLab';
+  return `<p class="nb-example" lang="en">${esc(a)}<strong>${!a?label(w)[0].toUpperCase()+label(w).slice(1):label(w)}</strong>${esc(b)}</p><small>${src}</small>`;
+ }
+ function card(){
+  const w=current();
+  if(!w)return summary();
+  const {ipa,cn}=entry(w),r=round.result,show=r||round.revealed;
+  if(round.mode==='quiz'&&!round.opts){round.opts=makeOptions(w);persist()}
+  const quiz=round.mode==='quiz'&&round.opts.length===4;
+  const opts=quiz?round.opts.map((k,i)=>{
+   const state=r?(k===w?' correct':round.pick===i?' incorrect':''):'';
+   return button('pick:'+i,`<i>${'ABCD'[i]}</i><span>${esc(entry(k).cn)}</span>${state?icon(k===w?'check':'close',18):''}`,'nb-choice'+state,r?'disabled':'');
+  }).join(''):'';
+  const next=round.done.length+1===round.ids.length?'查看结果':'下一个';
+  view.innerHTML=`<div class="nb-study">
+   <div class="heading">${returnLink()}<b>${decks[round.deck]}</b><small>${round.done.length+1} / ${round.ids.length}</small></div>
+   ${meter(round.done.length+Number(!!r),round.ids.length)}
+   <section class="panel">
+    <div class="heading"><small>${quiz?'看词选义':'翻卡自测'}</small><div class="flex">${bookmark(w)}${button('remove:'+w,'已会，不再练','v-remove')}</div></div>
+    <div class="nb-face"><h1 lang="en">${label(w)}</h1><div class="flex">${ipa?`<span>/${esc(ipa)}/</span>`:''}${sound(w)}</div></div>
+    ${quiz?`<div class="nb-choices">${opts}</div>`:''}
+    ${show?`<div class="nb-reveal ${r&&!r.ok?'again':''}" role="status">
+     ${r?`<b>${r.ok?'记住了 · '+r.days+' 天后复习':'再记一次 · 已加入错词本'}</b>`:''}
+     <h3>${esc(cn)}</h3>${context(w)}</div>`:''}
+    <div class="nb-bottom">${r?button('next',next+' '+icon('arrow',17),'btn primary'):quiz?button('no','不认识'):show?button('no','没记住')+button('yes','记住了','btn primary'):button('turn','显示释义','btn primary')}</div>
+    <small class="nb-key">${r?'Enter 继续':quiz?'A–D 选义 · 空格跳过并标记不认识':show?'1 没记住 · 2 记住了':'按空格或 Enter 翻卡'}</small>
+   </section></div>`;
+  window.scrollTo(0,0);
+ }
+ function answer(ok,pick){
+  const w=current();
+  if(!w||round.result)return;
+  if(excluded(w)){pruneRound();return card()}
+  round.pick=pick;round.result=markWord(w,ok);persist();card();
+ }
+ function next(){
+  if(!round.result)return;
+  round.done.push({w:current(),ok:round.result.ok});
+  clearAnswer();stopSpeaking();persist();card();
+ }
+ const misses=()=>round.done.filter(x=>!x.ok&&!excluded(x.w)&&mistake(x.w)).map(x=>x.w);
+ function summary(){
+  const retry=misses(),completed=round.done.length;
+  view.innerHTML=`<div class="nb-study panel"><div class="heading">${returnLink()}<small>${decks[round.deck]}</small></div>
+   <h1>本组完成</h1><p>已练 ${completed} 词 · 记住 ${round.done.filter(x=>x.ok).length} 词 · 待巩固 ${retry.length} 词</p>
+   <div class="flex block">${retry.length?button('retry','重练错词 · '+retry.length,'btn primary'):''}${upcoming().length?button('start','再背一组',retry.length?'btn':'btn primary'):''}</div>
+   ${round.done.map(({w,ok})=>`<div class="nb-result"><b>${label(w)}</b>${sound(w)}<span>${esc(entry(w).cn)}</span><span class="${ok?'v-entry':'red'}">${icon(ok?'check':'close',17)}</span></div>`).join('')}</div>`;
+  window.scrollTo(0,0);
+ }
+
+ document.addEventListener('change',e=>{
+  const {id,value}=e.target;
+  if(id==='nb-deck'){deck=value;resetList()}
+  else if(id==='nb-goal')goal=Number(value);
+  else if(id==='nb-mode')mode=value;
+  else if(id==='nb-filter'){filter=value;offset=0;return renderList()}
+  else return;
+  preferences();dashboard();
+ });
+ document.addEventListener('input',e=>{
+  if(e.target.id==='nb-word')lookup();
+  if(e.target.id==='nb-search'){query=e.target.value;offset=0;renderList()}
+ });
+ document.addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-nb]');
+  if(!btn||btn.disabled)return;
+  const [op,k]=btn.dataset.nb.split(':');
+  switch(op){
+   case 'add':case 'edit':openEditor(k);break;
+   case 'close':dialog.close();break;
+   case 'collect':
+    if(Mock.testing())return;
+    try{await load()}catch{return toast('词库加载失败，请重试')}
+    if(!btn.isConnected||Mock.testing()||dialog.open)return;
+    btn.remove();openEditor(k);break;
+   case 'star':
+    setStar(k,!star(k));
+    if(saved)toast(label(k)+(star(k)?' 已加入单词本':' 已移出单词本，保留学习记录'));
+    if($('#nb-list')){if(round)pruneRound();dashboard()}
+    else if(round.deck==='mine'&&!star(k)&&!round.result){pruneRound();card()}
+    else card();
+    break;
+   case 'remove':case 'restore':
+    setExcluded(k,op==='remove');stopSpeaking();
+    if(round)pruneRound();
+    if($('#nb-list'))dashboard();else card();
+    toast(op==='remove'?'已移除，可在「已移除」中恢复':'已恢复学习');break;
+   case 'more':case 'prev':offset+=op==='more'?12:-12;renderList();$('.nb-tools').scrollIntoView();break;
+   case 'word':start([k]);break;
+   case 'sound':speak(k);break;
+   case 'try':deck='core';resetList();preferences();start(upcoming().length?upcoming():shuffled(active()).slice(0,goal));break;
+   case 'start':{
+    const plan=upcoming();start(plan.length?plan:shuffled(active()).slice(0,goal));break;
+   }
+   case 'review':start(active().filter(due).sort((a,b)=>record(a).due-record(b).due).slice(0,goal));break;
+   case 'turn':round.revealed=true;persist();card();break;
+   case 'pick':answer(round.opts[Number(k)]===current(),Number(k));break;
+   case 'yes':case 'no':answer(op==='yes');break;
+   case 'next':next();break;
+   case 'retry':start(misses());break;
+  }
+ });
+ document.addEventListener('keydown',e=>{
+  if(!$('.nb-study')||!round||!current()||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+  if(e.target.closest('input,textarea,select')||e.target.closest('a,button')&&['Enter',' '].includes(e.key))return;
+  const k=e.key.toLowerCase();
+  const op=round.result?k==='enter'&&'next':round.opts?.length?
+   /^[a-d]$/.test(k)?'pick:'+'abcd'.indexOf(k):k===' '&&'no':
+   round.revealed?({'1':'no','2':'yes'})[k]:['enter',' '].includes(k)&&'turn';
+  if(!op)return;
+  e.preventDefault();if(!e.repeat)$('[data-nb="'+op+'"]')?.click();
+ });
+ // Selection only on practice material or a finished paper. Never offer hints in a timed exam.
+ let floating;
+ function hide(){floating?.remove();floating=null}
+ document.addEventListener('selectionchange',()=>{
+  if(floating?.matches(':active'))return;
+  hide();
+  if(dialog.open||Mock.testing()||!$('.qbody'))return;
+  const s=getSelection();if(!s)return;
+  const w=s.toString().trim().toLowerCase();
+  if(!s.rangeCount||!valid(w)||!s.anchorNode?.parentElement?.closest('.qbody .english')||s.anchorNode!==s.focusNode)return;
+  const rect=s.getRangeAt(0).getBoundingClientRect();
+  if(!rect.width)return;
+  document.body.insertAdjacentHTML('beforeend',button('collect:'+w,'＋ 收词','nb-collect'));
+  floating=$('.nb-collect');
+  floating.style.left=Math.min(innerWidth-96,Math.max(6,rect.left+rect.width/2-40))+'px';
+  floating.style.top=(rect.top>62?rect.top-50:rect.bottom+7)+'px';
+  floating.addEventListener('mousedown',e=>e.preventDefault());
+ });
+ window.addEventListener('hashchange',hide);
+ window.addEventListener('scroll',hide,true);
+ return {tabs,page};
+}

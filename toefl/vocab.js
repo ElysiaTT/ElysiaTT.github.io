@@ -9,7 +9,7 @@ const Vocab=(()=>{
  const storage='fluentlab-vocab-round-v1';
  let loading,dict,words,round,deck='all',filter='all',query='',offset=0,size=10;
  let picks=null;
- const record=w=>db.vocab?.[w];
+ const record=w=>Object.hasOwn(db.vocab||{},w)?db.vocab[w]:undefined;
  const star=w=>db.wordStars?.[w]?.on===true;
  const excluded=w=>db.wordExclusions?.[w]?.on===true;
  const due=w=>!excluded(w)&&record(w)?.due<=Date.now();
@@ -78,7 +78,8 @@ const Vocab=(()=>{
    }catch{}
   }
   prune();
-  if(sub==='train'&&round)card();
+  if(sub==='book'||sub==='cards')notebook.page(sub);
+  else if(sub==='train'&&round)card();
   else dashboard();
   if(!saved)view.insertAdjacentHTML('afterbegin','<p class="red">浏览器存储不可用，暂时无法保存背词进度。</p>');
   window.scrollTo(0,0);
@@ -89,6 +90,7 @@ const Vocab=(()=>{
   const review=words.filter(due).length,active=words.filter(w=>!excluded(w)).length;
   const resume=round&&round.done.length<round.ids.length;
   view.innerHTML=`<div class="vocab">
+   ${notebook.tabs(false)}
    <section class="v-hero">
     <div class="v-kicker">${icon('read',18)} 阅读专项　/　Complete the Words</div>
     <h1>单词补全训练</h1>
@@ -180,11 +182,15 @@ const Vocab=(()=>{
   if(excluded(w)){prune();return card()}
   const answer=$('#v-answer').value.trim().toLowerCase();
   if(!skip&&answer.length!==w.length-cut){$('#v-answer').focus();return toast('请补齐剩余字母，或选「不会」')}
-  const ok=!skip&&answer===w.slice(cut),stage=ok?Math.min((record(w)?.stage||0)+1,5):0;
+  const ok=!skip&&answer===w.slice(cut);
+  round.input=skip?'':answer;round.result=markWord(w,ok);
+  persist();card();
+ }
+ function markWord(w,ok){
+  const stage=ok?Math.min((record(w)?.stage||0)+1,5):0;
   const days=[0,1,3,7,14,30][stage],ts=Date.now();
   (db.vocab??={})[w]={ts,stage,due:ok?ts+days*86400000:0};
-  round.input=skip?'':answer;round.result={ok,days};
-  save();persist();card();
+  save();return {ok,days};
  }
  function summary(){
   const retry=round.done.filter(x=>!x.ok&&!excluded(x.w));
@@ -207,6 +213,9 @@ const Vocab=(()=>{
   utterance.onerror=()=>toast('请检查设备上的英语语音设置');
   synth.speak(utterance);
  }
+ const notebook=createNotebook({load,get:w=>dict?.get(w),record,star,excluded,due,mastered,mistake,label,speak,markWord,
+  setExcluded(w,on){exclude(w,on);prune();save()}
+ });
  document.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-v]');
   if(!btn)return;

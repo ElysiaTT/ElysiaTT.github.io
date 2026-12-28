@@ -554,7 +554,7 @@ function render(){
   if(!run||!run.ids.every(id=>byId[id])){location.replace('#home');return}
  }
  const active=path==='sync'?'stats':path==='practice'?run.back.split('/')[0].slice(1):path;
- $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id}" aria-label="${text}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}<span class="nav-long">${text}</span><span class="nav-short" aria-hidden="true">${({home:"今日",train:"专项",bank:"题库",vocab:"背词",mock:"模考",wrong:"错题",stats:"记录",links:"资料"})[id]}</span></a>`).join('');
+ $('nav').innerHTML=Object.entries(navs).map(([id,[symbol,text]])=>`<a href="#${id==='vocab'?'vocab/book':id}" aria-label="${text}" ${active===id?'aria-current="page"':''}>${icon(symbol,18)}<span class="nav-long">${text}</span><span class="nav-short" aria-hidden="true">${({home:"今日",train:"专项",bank:"题库",vocab:"背词",mock:"模考",wrong:"错题",stats:"记录",links:"资料"})[id]}</span></a>`).join('');
  document.title=(navs[path]?.[1]||'练习中')+' · FluentLab';
  if(path==='train')return Train.page(subpath);
  if(path==='sync')return Sync.page();
