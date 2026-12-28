@@ -5,7 +5,7 @@ const WordModes=(()=>{
   if(typeof wordScenes!=='undefined')return Promise.resolve();
   return loading??=new Promise((resolve,reject)=>{
    const tag=document.createElement('script');
-   tag.src='word-art.js?v=1';tag.onload=resolve;
+   tag.src='word-art.js?v=2';tag.onload=resolve;
    tag.onerror=()=>{loading=null;tag.remove();reject()};
    document.head.append(tag);
   });
@@ -15,8 +15,10 @@ const WordModes=(()=>{
   if(own?.icons&&[...own.icons].every(c=>wordIcons[c]))return [own.icons,own.caption];
   return Object.hasOwn(wordScenes,w)?wordScenes[w]:null;
  }
+ const images=new Map();
  function image(c){
-  return `<img aria-hidden="true" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(wordIcons[c])}">`;
+  if(!images.has(c))images.set(c,`<img aria-hidden="true" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(wordIcons[c])}">`);
+  return images.get(c);
  }
  function picture(w,reveal,button){
   const row=scene(w);
@@ -34,15 +36,45 @@ const WordModes=(()=>{
    <div class="heading"><h2>${esc(w)} · 图片联想</h2><button class="circle" data-do="close" aria-label="关闭">${icon('close',18)}</button></div>
    <small>选 1–3 张图串成画面，点击上方已选图可撤下。</small>
    <div id="wm-preview"></div>
-   <div id="wm-pool">${glyphs.map((c,i)=>`<button data-glyph="${i}" aria-label="选择图案 ${esc(c)}">${image(c)}</button>`).join('')}</div>
+   <input type="search" id="wm-search" aria-label="搜索图形" placeholder="按英文或中文搜图，如 tree、树" autocomplete="off">
+   <div id="wm-pool"></div>
    <label>联想句<input id="wm-caption" placeholder="写一句记忆提示，可选" maxlength="100" value="${esc(row?.[1]||'')}"></label>
    <button class="btn primary" id="wm-save">保存联想</button>
    ${db.wordPictures?.[w]?.icons?'<button class="inline" id="wm-reset">清除自选图，恢复默认</button>':''}
    <small>图形取自 Twemoji · CC BY 4.0</small></div>`;
+  const pool=$('#wm-pool');
+  const search=$('#wm-search');
+  const index=WordData.rows.map(([term,cn])=>{
+   const [icons,clue]=wordScenes[term]||['',''];
+   return [term,icons,cn+' '+clue];
+  });
+  let choices=[],shown=0;
+  function showMore(){
+   $('#wm-more')?.remove();
+   const batch=choices.slice(shown,shown+48);
+   shown+=batch.length;
+   pool.insertAdjacentHTML('beforeend',batch.map(c=>`<button data-glyph="${glyphs.indexOf(c)}" aria-label="选择图案 ${esc(c)}">${image(c)}</button>`).join(''));
+   if(shown<choices.length)pool.insertAdjacentHTML('beforeend','<button id="wm-more" class="inline v-entry">查看更多图形</button>');
+   refresh();
+  }
+  function drawPool(){
+   const query=search.value.toLowerCase().trim();
+   const matches=new Set();
+   if(query){
+    for(const [term,icons] of index)if(term===query)for(const c of icons)matches.add(c);
+    for(const [term,icons,text] of index)if(term.includes(query)||text.includes(query)||icons.includes(query))for(const c of icons)matches.add(c);
+   }
+   choices=query?[...matches]:glyphs;
+   shown=0;
+   pool.innerHTML=choices.length?'':'<small>没有匹配的图形，试试其他词。</small>';
+   pool.scrollTop=0;
+   showMore();
+  }
+  search.oninput=drawPool;
   function refresh(){
    $('#wm-preview').innerHTML=chosen.map((c,i)=>`<button aria-label="撤下 ${esc(c)}" data-drop="${i}">${image(c)}</button>`).join('');
    $('#wm-save').disabled=!chosen.length;
-   for(const b of $$('#wm-pool button'))b.disabled=chosen.length>=3;
+   for(const b of $$('#wm-pool [data-glyph]'))b.disabled=chosen.length>=3;
   }
   function saveScene(reset){
    (db.wordPictures??={})[w]={ts:Math.max(Date.now(),(db.wordPictures?.[w]?.ts||0)+1),icons:reset?'':chosen.join(''),caption:reset?'':$('#wm-caption').value.trim()};
@@ -50,13 +82,14 @@ const WordModes=(()=>{
   }
   $('.wm-designer').onclick=e=>{
    const target=e.target.closest('button');if(!target)return;
+   if(target.id==='wm-more')return showMore();
    if(target.dataset.drop!==undefined)chosen.splice(Number(target.dataset.drop),1);
    else if(target.dataset.glyph!==undefined&&chosen.length<3)chosen.push(glyphs[target.dataset.glyph]);
    else if(target.id==='wm-save'||target.id==='wm-reset')return saveScene(target.id==='wm-reset');
    else return;
    refresh();
   };
-  refresh();dialog.showModal();dialog.scrollTop=0;
+  drawPool();dialog.showModal();dialog.scrollTop=0;
  }
  function listen(button){
   return `<div class="wm-listen">

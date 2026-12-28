@@ -88,7 +88,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
     </section>
    </div>
    ${paused?`<a class="nb-resume" href="#vocab/cards">${icon('clock',18)} 继续上次 · ${decks[round.deck]} · ${round.done.length+1} / ${round.ids.length} ${icon('go',16)}</a>`:''}
-   ${mode==='picture'?'<p class="wm-tip">541 张联想卡覆盖全部原题词和部分学术、通用词。遇到未配图的词，可以自己选图写联想句。</p>':mode==='spell'?'<p class="wm-tip">每 5 词一关，最后一关按剩余词数计算。全对即可通关，拼错可以当场重试。</p>':mode==='listen'?'<p class="wm-tip">听发音选英文单词，按 P 重播。使用设备的英语语音，可切换慢速。</p>':''}
+   ${mode==='picture'?'<p class="wm-tip">全部 3,827 个内置词均有联想图。点「换个联想」可以搜索图形、改写提示。</p>':mode==='spell'?'<p class="wm-tip">每 5 词一关，最后一关按剩余词数计算。全对即可通关，拼错可以当场重试。</p>':mode==='listen'?'<p class="wm-tip">听发音选英文单词，按 P 重播。使用设备的英语语音，可切换慢速。</p>':''}
    ${WordDays.strip()}
    <div class="heading block"><h2>词条 <small>${pool().length} 词</small></h2>${button('add','＋ 收词','inline v-entry')}</div>
    <div class="nb-tools"><label class="search">${icon('search',18)}<input type="search" id="nb-search" aria-label="筛选当前词书" placeholder="在当前词书中查找英文或中文" value="${esc(query)}"></label>
