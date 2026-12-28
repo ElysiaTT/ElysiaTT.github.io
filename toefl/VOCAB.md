@@ -8,6 +8,18 @@
 
 卡片与单词补全专项共用复习记录、错词与移除状态。启用同步后，收藏、个人词条、学习进度和已移除记录随学习备份一起同步。每日目标、当前词书和学习方式保留在当前设备；未完成的卡片组保留在当前浏览器标签页。
 
+## 联想图、听音与拼写
+
+图片联想模式提供 541 个预设画面，覆盖全部 163 个原题词和部分通用、学术词。在图卡上可以选择 1 至 3 张图并添加提示语，也可以恢复默认。未预设画面的词可自行配图。图卡是辅助记忆的线索，具体含义以词条和上下文为准。
+
+图形来自 [Twemoji](https://github.com/jdecked/twemoji)，© Twitter, Inc. and other contributors，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。本站从 [@twemoji/svg 15.0.0](https://www.npmjs.com/package/@twemoji/svg/v/15.0.0) 选取优化的 SVG 图形，调整显示大小、排列并搭配中文联想句。图形保存在站内，选图和练词不会向第三方图片服务发送单词。
+
+听音辨词使用设备的英文朗读功能。按 P 重播，也可以点击慢速播放。拼写闯关按每 5 个单词一关计分，最后一关可少于 5 词。输入完整单词后按回车提交，拼错可以重试。
+
+## 每日打卡
+
+在任意卡片模式或单词补全专项中作答即打卡，整篇补全练习收录的错词也会计入。每天按设备本地日期和不同拼写计数。日历可按月查看，每日详情包含已移除的历史词条。旧版只保存每个词的最近一次记录，无法重建已被覆盖的日期。启用同步后，日历按日期合并去重，个人配图及联想句按每个词最后一次修改保存。
+
 ## 词表与语境
 
 - [New General Service List 1.2](https://www.newgeneralservicelist.com/new-general-service-list) 和 [New Academic Word List 1.2](https://www.newgeneralservicelist.com/new-academic-word-list)，Charles Browne、Brent Culligan、Joseph Phillips。使用两份基本统计 CSV 的词条和排序，统一大小写，剔除无法同时保留词首和挖空的 a、I，得到通用词 2,807 个、学术词 957 个。
@@ -23,6 +35,30 @@
 MIT License
 
 Copyright (c) 2025 Linwei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## @twemoji/svg
+
+MIT License
+
+Copyright (c) 2023 Samuel Kopp
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

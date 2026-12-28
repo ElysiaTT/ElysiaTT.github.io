@@ -91,8 +91,10 @@ const Sync=(()=>{
    out.days[date]=Object.fromEntries(fields.map((f,i)=>[f,values(cells).reduce((a,c)=>a+c[i],0)]));
   }
   for(const [q,mark] of entries(right.marks))if(!out.marks[q]||out.marks[q].ts<mark.ts)out.marks[q]=mark;
+  const calendar=WordDays.collect(left,right);
+  if(keys(calendar).length)out.wordDays=calendar;
   // Resolve independent records per word or drill, including explicit unstars.
-  for(const field of ['vocab','wordStars','wordExclusions','wordNotes','drills']){
+  for(const field of ['vocab','wordStars','wordExclusions','wordNotes','wordPictures','drills']){
    if(!right[field])continue;
    const rows=out[field]??={};
    for(const [w,v] of entries(right[field])){
@@ -141,7 +143,11 @@ const Sync=(()=>{
   for(const v of values(d.marks))check(number(v.ts));
   for(const v of values(d.drafts))check(typeof v==='string');
   for(const [date,v] of entries(d.days))check(/^\d{4}-\d\d-\d\d$/.test(date)&&fields.every(k=>number(v[k])));
-  for(const field of ['vocab','wordStars','wordExclusions','wordNotes','drills']){
+  if(d.wordDays!==undefined){
+   check(d.wordDays&&typeof d.wordDays==='object'&&!Array.isArray(d.wordDays));
+   for(const [day,list] of entries(d.wordDays))check(WordDays.validDate(day)&&Array.isArray(list)&&list.every(w=>typeof w==='string'&&/^[a-z]{2,40}$/.test(w)));
+  }
+  for(const field of ['vocab','wordStars','wordExclusions','wordNotes','wordPictures','drills']){
    if(!Object.hasOwn(d,field))continue;
    check(d[field]&&typeof d[field]==='object'&&!Array.isArray(d[field]));
    for(const [w,v] of entries(d[field])){
@@ -150,7 +156,8 @@ const Sync=(()=>{
      continue;
     }
     check(/^[a-z]{2,40}$/.test(w)&&v&&number(v.ts));
-    if(field==='wordNotes')check(typeof v.cn==='string'&&v.cn.trim()&&v.cn.length<=180&&typeof v.example==='string'&&v.example.length<=500);
+    if(field==='wordPictures')check(typeof v.icons==='string'&&[...v.icons].length<=3&&typeof v.caption==='string'&&v.caption.length<=100);
+    else if(field==='wordNotes')check(typeof v.cn==='string'&&v.cn.trim()&&v.cn.length<=180&&typeof v.example==='string'&&v.example.length<=500);
     else if(field==='wordExclusions')check(typeof v.on==='boolean'&&number(v.removedAt));
     else if(field==='wordStars')check(typeof v.on==='boolean');
     else check(number(v.stage)&&v.stage<=5&&number(v.due));

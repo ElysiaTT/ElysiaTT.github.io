@@ -40,7 +40,8 @@ const Vocab=(()=>{
  const button=(op,txt,cls='btn')=>`<button type="button" data-v="${op}" class="${cls}">${txt}</button>`;
  const missing=(q,results)=>[...new Set(q.words.map((w,i)=>!results[i]&&w.toLowerCase()).filter(Boolean))];
  function misses(q,results){
-  for(const w of missing(q,results).filter(w=>!excluded(w)))(db.vocab??={})[w]={ts:Date.now(),due:0,stage:0};
+  const ts=Date.now();
+  for(const w of missing(q,results).filter(w=>!excluded(w)))(db.vocab??={})[w]={ts,day:WordDays.mark(w,ts),due:0,stage:0};
  }
  function feedback(q,results){
   const missed=missing(q,results).filter(w=>!excluded(w));
@@ -189,7 +190,7 @@ const Vocab=(()=>{
  function markWord(w,ok){
   const stage=ok?Math.min((record(w)?.stage||0)+1,5):0;
   const days=[0,1,3,7,14,30][stage],ts=Date.now();
-  (db.vocab??={})[w]={ts,stage,due:ok?ts+days*86400000:0};
+  (db.vocab??={})[w]={ts,day:WordDays.mark(w,ts),stage,due:ok?ts+days*86400000:0};
   save();return {ok,days};
  }
  function summary(){
@@ -206,11 +207,14 @@ const Vocab=(()=>{
   round.input='';round.hint=false;delete round.result;
   stopSpeaking();persist();card();window.scrollTo(0,0);
  }
- function speak(w){
-  if(!synth)return toast('当前设备不支持英语朗读');
+ function speak(w,slow=false){
+  const status=$('#wm-status');
+  const warn=msg=>{if(status)status.textContent=msg;else toast(msg)};
+  if(!synth||!window.SpeechSynthesisUtterance)return warn('当前设备不支持英语朗读，请更换学习方式');
+  if(status)status.textContent='';
   stopSpeaking();
-  utterance=new SpeechSynthesisUtterance(label(w));utterance.lang='en-US';utterance.rate=db.rate;
-  utterance.onerror=()=>toast('请检查设备上的英语语音设置');
+  utterance=new SpeechSynthesisUtterance(label(w));utterance.lang='en-US';utterance.rate=slow ? .65 : db.rate;
+  utterance.onerror=()=>warn('未能播放，请点击重播或检查设备的英语语音设置');
   synth.speak(utterance);
  }
  const notebook=createNotebook({load,get:w=>dict?.get(w),record,star,excluded,due,mastered,mistake,label,speak,markWord,

@@ -3,7 +3,7 @@
 function createNotebook({load,get,record,star,excluded,due,mastered,mistake,label,speak,markWord,setExcluded}){
  const sessionKey='fluentlab-cards-v1',prefKey='fluentlab-card-settings-v1';
  const decks={mine:'我的单词本',miss:'错词本',core:'原题词',academic:'学术词',general:'通用高频词'};
- const modes={quiz:'看词选义',flip:'翻卡自测'};
+ const modes={quiz:'看词选义',flip:'翻卡自测',picture:'图片联想',listen:'听音辨词',spell:'拼写闯关'};
  const valid=w=>typeof w==='string'&&/^[a-z]{2,40}$/.test(w);
  const note=w=>Object.hasOwn(db.wordNotes||{},w)?db.wordNotes[w]:null;
  const entry=w=>get(w)||note(w);
@@ -33,7 +33,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   if(k==='miss')return allKnown().filter(w=>record(w)?.stage===0);
   return WordData[k];
  }
- const today=w=>record(w)&&dateKey(new Date(record(w).ts))===dateKey();
+ const today=w=>record(w)&&(record(w).day||dateKey(new Date(record(w).ts)))===dateKey();
  const active=()=>pool().filter(w=>!excluded(w));
  // A correct answer leaves the mistakes list immediately. Count daily practice across books there.
  const todayCount=list=>(deck==='miss'?allKnown():list).filter(today).length;
@@ -41,6 +41,10 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   const list=active(),remaining=Math.max(0,goal-todayCount(list));
   const reviews=list.filter(due).sort((a,b)=>record(a).due-record(b).due);
   const fresh=list.filter(w=>!record(w));
+  if(mode==='picture'&&typeof wordScenes!=='undefined'){
+   const pictured=new Set(fresh.filter(w=>WordModes.scene(w)));
+   fresh.sort((a,b)=>Number(pictured.has(b))-Number(pictured.has(a)));
+  }
   const limit=remaining||goal;
   return [...reviews,...fresh].slice(0,limit);
  }
@@ -84,6 +88,8 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
     </section>
    </div>
    ${paused?`<a class="nb-resume" href="#vocab/cards">${icon('clock',18)} 继续上次 · ${decks[round.deck]} · ${round.done.length+1} / ${round.ids.length} ${icon('go',16)}</a>`:''}
+   ${mode==='picture'?'<p class="wm-tip">541 张联想卡覆盖全部原题词和部分学术、通用词。遇到未配图的词，可以自己选图写联想句。</p>':mode==='spell'?'<p class="wm-tip">每 5 词一关，最后一关按剩余词数计算。全对即可通关，拼错可以当场重试。</p>':mode==='listen'?'<p class="wm-tip">听发音选英文单词，按 P 重播。使用设备的英语语音，可切换慢速。</p>':''}
+   ${WordDays.strip()}
    <div class="heading block"><h2>词条 <small>${pool().length} 词</small></h2>${button('add','＋ 收词','inline v-entry')}</div>
    <div class="nb-tools"><label class="search">${icon('search',18)}<input type="search" id="nb-search" aria-label="筛选当前词书" placeholder="在当前词书中查找英文或中文" value="${esc(query)}"></label>
    <select id="nb-filter" aria-label="筛选学习状态">${opts({all:'全部在学',due:'到期复习',fresh:'未学',learned:'已掌握',removed:'已移除'},filter)}</select></div>
@@ -158,7 +164,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   persist();
  }
  function clearAnswer(){
-  delete round.result;delete round.opts;delete round.revealed;delete round.pick;
+  delete round.result;delete round.opts;delete round.revealed;delete round.pick;delete round.typed;delete round.hint;
  }
  function start(ids){
   if(!ids.length)return toast('暂无可练的词');
@@ -177,12 +183,13 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   }
   take(w);
   if(!choices.length)choices.push(w);
+  const homophones=['to too two','one won','their there','for four','right write','see sea','by buy','hear here','where wear','new knew','no know','pause paws','which witch','sun son','meet meat','be bee','week weak','high hi','peace piece','whole hole','hour our','board bored','weather whether','blue blew','through threw','break brake','pair pear','red read','its it','some sum','road rode','made maid','would wood','flour flower','sale sail','bare bear','plane plain'].find(group=>group.split(' ').includes(w))?.split(' ')||[];
   const pos=entry(w).cn.match(/^[a-z]+\./)?.[0];
   const rows=shuffled(WordData.rows);
   for(const same of [true,false]){
    for(const [k,cn] of rows){
     if(choices.length===4)return shuffled(choices);
-    if(k!==w&&!excluded(k)&&(!same||!pos||cn.startsWith(pos)))take(k);
+    if(k!==w&&!excluded(k)&&!homophones.includes(k)&&(!same||!pos||cn.startsWith(pos)))take(k);
    }
   }
   return choices.length===4?shuffled(choices):[];
@@ -199,33 +206,70 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   const w=current();
   if(!w)return summary();
   const {ipa,cn}=entry(w),r=round.result,show=r||round.revealed;
-  if(round.mode==='quiz'&&!round.opts){round.opts=makeOptions(w);persist()}
-  const quiz=round.mode==='quiz'&&round.opts.length===4;
+  const listen=round.mode==='listen',picture=round.mode==='picture',spell=round.mode==='spell';
+  if(picture&&typeof wordScenes==='undefined'){
+   view.innerHTML='<p class="panel">正在加载联想图…</p>';
+   WordModes.loadArt().then(()=>{
+    if(location.hash==='#vocab/cards'&&current()===w)card();
+   }).catch(()=>{
+    if(location.hash==='#vocab/cards')view.innerHTML=`<div class="panel">${returnLink()} <p>配图加载失败，请重试。</p>${button('artRetry','重新加载')}</div>`;
+   });
+   return;
+  }
+  if((round.mode==='quiz'||picture||listen)&&!round.opts){round.opts=makeOptions(w);persist()}
+  const quiz=!spell&&round.opts?.length===4;
   const opts=quiz?round.opts.map((k,i)=>{
    const state=r?(k===w?' correct':round.pick===i?' incorrect':''):'';
-   return button('pick:'+i,`<i>${'ABCD'[i]}</i><span>${esc(entry(k).cn)}</span>${state?icon(k===w?'check':'close',18):''}`,'nb-choice'+state,r?'disabled':'');
+   return button('pick:'+i,`<i>${'ABCD'[i]}</i><span>${listen?label(k):esc(entry(k).cn)}</span>${state?icon(k===w?'check':'close',18):''}`,'nb-choice'+state,r?'disabled':'');
   }).join(''):'';
-  const next=round.done.length+1===round.ids.length?'查看结果':'下一个';
-  view.innerHTML=`<div class="nb-study">
-   <div class="heading">${returnLink()}<b>${decks[round.deck]}</b><small>${round.done.length+1} / ${round.ids.length}</small></div>
+  const index=round.done.length+1,level=WordModes.level(round);
+  const next=index===round.ids.length?'查看结果':spell&&index===level.end?'下一关':'下一个';
+  const face=`<div class="nb-face"><h1 lang="en">${label(w)}</h1><div class="flex">${ipa?`<span>/${esc(ipa)}/</span>`:''}${sound(w)}</div></div>`;
+  let actions,keys;
+  if(r){
+   actions=(spell&&!r.ok?button('retype','再拼一次'):'')+button('next',next+' '+icon('arrow',17),'btn primary');
+   keys='Enter 继续';
+  }else if(spell){
+   actions=button('no','不会')+button('spell','提交拼写','btn primary');keys='Enter 提交完整拼写';
+  }else if(quiz){
+   actions=button('no','不认识');keys='A–D 选择 · 空格标记不认识';
+  }else if(show){
+   actions=button('no','没记住')+button('yes','记住了','btn primary');keys='1 没记住 · 2 记住了';
+  }else{
+   actions=button('turn','显示释义','btn primary');keys='按空格或 Enter 翻卡';
+  }
+  view.innerHTML=`<div class="nb-study wm-${round.mode}">
+   <div class="heading">${returnLink()}<b>${decks[round.deck]}</b><small>${index} / ${round.ids.length}</small></div>
    ${meter(round.done.length+Number(!!r),round.ids.length)}
    <section class="panel">
-    <div class="heading"><small>${quiz?'看词选义':'翻卡自测'}</small><div class="flex">${bookmark(w)}${button('remove:'+w,'已会，不再练','v-remove')}</div></div>
-    <div class="nb-face"><h1 lang="en">${label(w)}</h1><div class="flex">${ipa?`<span>/${esc(ipa)}/</span>`:''}${sound(w)}</div></div>
+    <div class="heading">${spell?WordModes.progress(round):'<small>'+modes[round.mode]+'</small>'}<div class="flex">${bookmark(w)}${button('remove:'+w,'已会，不再练','v-remove')}</div></div>
+    ${picture?WordModes.picture(w,show,button):''}
+    ${listen&&!show?WordModes.listen(button):spell&&!r?WordModes.spelling(w,entry(w),round,button):face}
     ${quiz?`<div class="nb-choices">${opts}</div>`:''}
     ${show?`<div class="nb-reveal ${r&&!r.ok?'again':''}" role="status">
      ${r?`<b>${r.ok?'记住了 · '+r.days+' 天后复习':'再记一次 · 已加入错词本'}</b>`:''}
+     ${spell&&!r?.ok&&round.typed?`<p>你的拼写　<del>${esc(round.typed)}</del></p>`:''}
      <h3>${esc(cn)}</h3>${context(w)}</div>`:''}
-    <div class="nb-bottom">${r?button('next',next+' '+icon('arrow',17),'btn primary'):quiz?button('no','不认识'):show?button('no','没记住')+button('yes','记住了','btn primary'):button('turn','显示释义','btn primary')}</div>
-    <small class="nb-key">${r?'Enter 继续':quiz?'A–D 选义 · 空格跳过并标记不认识':show?'1 没记住 · 2 记住了':'按空格或 Enter 翻卡'}</small>
+    <div class="nb-bottom">${actions}</div>
+    <small class="nb-key">${keys}</small>
+    ${picture?'<small class="wm-credit">Twemoji · CC BY 4.0 · '+ext('VOCAB.md','图源说明')+'</small>':''}
    </section></div>`;
   window.scrollTo(0,0);
+  if(spell&&!r)$('#wm-answer').focus({preventScroll:true});
+  if(listen&&!show)speak(w);
+ }
+ function checkSpelling(){
+  const field=$('#wm-answer');
+  if(!field||round.result)return;
+  round.typed=field.value.trim().toLowerCase();
+  if(!round.typed){field.focus();return toast('先输入英文单词，或选择「不会」')}
+  answer(round.typed===current());
  }
  function answer(ok,pick){
   const w=current();
   if(!w||round.result)return;
   if(excluded(w)){pruneRound();return card()}
-  round.pick=pick;round.result=markWord(w,ok);persist();card();
+  stopSpeaking();round.pick=pick;round.result=markWord(w,ok);persist();card();
  }
  function next(){
   if(!round.result)return;
@@ -236,7 +280,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
  function summary(){
   const retry=misses(),completed=round.done.length;
   view.innerHTML=`<div class="nb-study panel"><div class="heading">${returnLink()}<small>${decks[round.deck]}</small></div>
-   <h1>本组完成</h1><p>已练 ${completed} 词 · 记住 ${round.done.filter(x=>x.ok).length} 词 · 待巩固 ${retry.length} 词</p>
+   <h1>本组完成</h1>${round.mode==='spell'&&completed?WordModes.score(round):''}<p>已练 ${completed} 词 · 记住 ${round.done.filter(x=>x.ok).length} 词 · 待巩固 ${retry.length} 词</p>
    <div class="flex block">${retry.length?button('retry','重练错词 · '+retry.length,'btn primary'):''}${upcoming().length?button('start','再背一组',retry.length?'btn':'btn primary'):''}</div>
    ${round.done.map(({w,ok})=>`<div class="nb-result"><b>${label(w)}</b>${sound(w)}<span>${esc(entry(w).cn)}</span><span class="${ok?'v-entry':'red'}">${icon(ok?'check':'close',17)}</span></div>`).join('')}</div>`;
   window.scrollTo(0,0);
@@ -252,6 +296,11 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   preferences();dashboard();
  });
  document.addEventListener('input',e=>{
+  if(e.target.id==='wm-answer'&&!e.isComposing){
+   round.typed=e.target.value=e.target.value.replace(/[^a-z]/gi,'');
+   $('#wm-count').textContent=round.typed.length+' / '+current().length+' 个字母';
+   persist();
+  }
   if(e.target.id==='nb-word')lookup();
   if(e.target.id==='nb-search'){query=e.target.value;offset=0;renderList()}
  });
@@ -259,6 +308,10 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
   const btn=e.target.closest('[data-nb]');
   if(!btn||btn.disabled)return;
   const [op,k]=btn.dataset.nb.split(':');
+  if(mode==='picture'&&['start','try'].includes(op)){
+   try{await WordModes.loadArt()}catch{return toast('配图加载失败，请检查网络后重试')}
+   if(!btn.isConnected)return;
+  }
   switch(op){
    case 'add':case 'edit':openEditor(k);break;
    case 'close':dialog.close();break;
@@ -287,6 +340,12 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
     const plan=upcoming();start(plan.length?plan:shuffled(active()).slice(0,goal));break;
    }
    case 'review':start(active().filter(due).sort((a,b)=>record(a).due-record(b).due).slice(0,goal));break;
+   case 'artRetry':card();break;
+   case 'illustrate':WordModes.chooseArt(current(),card);break;
+   case 'replay':case 'slow':speak(current(),op==='slow');break;
+   case 'spell':checkSpelling();break;
+   case 'hint':round.hint=true;persist();card();break;
+   case 'retype':clearAnswer();persist();card();break;
    case 'turn':round.revealed=true;persist();card();break;
    case 'pick':answer(round.opts[Number(k)]===current(),Number(k));break;
    case 'yes':case 'no':answer(op==='yes');break;
@@ -296,8 +355,13 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
  });
  document.addEventListener('keydown',e=>{
   if(!$('.nb-study')||!round||!current()||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+  if(e.target.id==='wm-answer'&&e.key==='Enter'){
+   e.preventDefault();if(!e.repeat)checkSpelling();return;
+  }
   if(e.target.closest('input,textarea,select')||e.target.closest('a,button')&&['Enter',' '].includes(e.key))return;
   const k=e.key.toLowerCase();
+  if(round.mode==='listen'&&k==='p'){e.preventDefault();if(!e.repeat)speak(current());return}
+  if(round.mode==='spell'&&!round.result)return;
   const op=round.result?k==='enter'&&'next':round.opts?.length?
    /^[a-d]$/.test(k)?'pick:'+'abcd'.indexOf(k):k===' '&&'no':
    round.revealed?({'1':'no','2':'yes'})[k]:['enter',' '].includes(k)&&'turn';
