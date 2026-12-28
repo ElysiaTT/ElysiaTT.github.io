@@ -34,7 +34,7 @@ const action=(cmd,label,cls='btn')=>`<button class="${cls}" data-do="${esc(cmd)}
 const ext=(link,title,cls='inline')=>`<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(link)}">${esc(title)} ${icon('link',14)}</a>`;
 const navs={home:['home','今日学习'],train:['repeat','专项训练'],bank:['grid','练习题库'],vocab:['read','背单词'],mock:['clock','模考'],wrong:['book','错题本'],stats:['bars','学习记录'],links:['folder','备考资源']};
 const subIcons=['read','headset','mic','edit'];
-const sourceName=n=>n===0?'FluentLab 原创':n===6?'Tatoeba 复述':`Fluova · 第 ${n} 套`;
+const sourceName=n=>mockPapers[n-100]?`FluentLab · 第 ${n-100} 套`:n===0?'FluentLab 原创':n===6?'Tatoeba 复述':`Fluova · 第 ${n} 套`;
 const own = bank.flatMap((rows,t)=>rows.map(([text,b,c,d],i)=>{
  const entry={id:'own-'+t+'-'+i,t,src:0};
  if(t===0)return {...entry,txt:text,words:b.split(' '),why:c};
@@ -48,7 +48,8 @@ const own = bank.flatMap((rows,t)=>rows.map(([text,b,c,d],i)=>{
  return {...entry,...content,sample:t===7?'':b,why:t===7?b:c};
 }));
 const all=[...own,...practice];
-const byId=Object.fromEntries(all.map(q=>[q.id,q]));
+// Keep unseen exam material out of daily practice while supporting reports, retries and sync.
+const byId=Object.fromEntries(all.concat(...Object.values(mockPapers)).map(q=>[q.id,q]));
 const byType=types.map((_,i)=>all.filter(q=>q.t===i));
 const sub=q=>types[q.t][0];
 const self=q=>[7,8,10,11].includes(q.t);
@@ -293,6 +294,7 @@ function shortcuts(q){
  return `${keys}<span><kbd>Enter</kbd> 提交 · 再按继续</span>`;
 }
 function credit(q){
+ if(mockPapers[q.src-100])return sourceName(q.src)+' · 原创模拟卷';
  if(!q.src)return 'FluentLab 原创练习';
  if(q.src===6)return ext('https://tatoeba.org/en/sentences/show/'+q.tid,'Tatoeba #'+q.tid)+' · '+ext(cc0,'CC0 1.0');
  return '改编自 © 2026 '+ext(fluova,'Fluova contributors')+' · '+ext(share,'CC BY-SA 4.0');

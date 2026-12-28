@@ -6,6 +6,18 @@
 
 `bank.js` 收录 96 个 FluentLab 原创练习。口语、写作的参考表达和提示用于自查。口语和写作的自评不计入客观题正确率。
 
+## 第 6–10 套原创模考
+
+`papers.js` 包含 5 套独立编写的固定卷，仅供模考及交卷后复习。题量和建议用时参考 [ETS 公布的考试结构](https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026)。每套阅读 50 个作答项、听力 47 个、写作 12 个、口语 11 个。阅读的 30 个补词空分为 3 篇，每篇在答题卡和成绩统计中计 1 题，全卷共 93 题。默认全科总时长 90 分钟，可调整。本站不模拟自适应分支或官方量表分。
+
+以下资料用于核对科普背景。文段、题目、选项与讲解均为本站编写，听力由设备朗读。
+
+- 第 6 套采用 [NOAA 盐沼介绍](https://oceanservice.noaa.gov/facts/saltmarsh.html) 中的潮汐环境背景。
+- 第 7 套涉及 [NASA 系外行星凌星观测](https://science.nasa.gov/exoplanets/whats-a-transit/)。
+- 第 8 套涉及 [USGS 树木年轮](https://www.usgs.gov/media/images/tree-rings) 和 [NPS 考古背景信息](https://www.nps.gov/articles/000/what-is-archeological-context.htm)。
+- 第 9 套涉及 [USGS 地震定位](https://www.usgs.gov/observatories/yvo/news/locating-earthquakes-yellowstone-region) 和 [NASA 月球撞击坑](https://science.nasa.gov/moon/lunar-craters/why-study-craters/)。
+- 第 10 套涉及 [NOAA 珊瑚白化教学资料](https://www.noaa.gov/sites/default/files/2025-05/CoralBleaching_TeacherGuide_2024.pdf)。
+
 ## Fluova 模拟练习
 
 © 2026 Fluova contributors, https://github.com/emrecpn/fluova

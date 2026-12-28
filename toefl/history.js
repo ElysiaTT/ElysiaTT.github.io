@@ -155,7 +155,7 @@ function MockHistory({result,popup,begin,pending,time}){
  }
  function listRows(){
   $('#hist-list').innerHTML=visible.slice(0,limit).map(({p,total,rate,right})=>`<a class="hist-row" href="#mock/report/${p.start}">
-   <div><b>${label(p)}${!p.retry&&[0,1,-1].includes(p.subject)?' · '+(p.branch==='hard'?'进阶':'基础'):''}</b>
+   <div><b>${label(p)}${!p.retry&&[0,1,-1].includes(p.subject)?' · '+(p.branch==='fixed'?'固定卷':p.branch==='hard'?'进阶':'基础'):''}</b>
     <small>${stamp(p.finished)} · ${time(Math.max(0,Math.floor((p.finished-p.start)/1000)))} · ${p.ids.length} 题${p.timeout?' · 自动交卷':''}</small></div>
    <div><b>${total?rate:'待自评'}</b><small>${total?right+' / '+total:'口语'}</small></div>${icon('go',17)}</a>`).join('')+
    (visible.length>limit?action('mockMore','加载更多','btn'):'');

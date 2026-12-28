@@ -84,15 +84,28 @@ const Mock=(()=>{
   tick();
   $('[aria-current="step"]',dialog)?.scrollIntoView({block:'nearest'});
  }
+ const legacySets=[1,2,3,4,5];
+ const sets=[...legacySets,...Object.keys(mockPapers).map(Number)];
  function chooseSet(){
-  const subject=Number($('#mock-subject').value),set=Number($('#mock-set').value),branch=$('#mock-level').value;
-  const qs=practice.filter(q=>q.src===set&&(subject===-1||sub(q)===subject)&&(q.level==='medium'||q.level===branch));
+  const subject=Number($('#mock-subject').value),set=Number($('#mock-set').value),level=$('#mock-level');
+  const branch=mockPapers[set]?'fixed':level.value==='fixed'?level.dataset.previous||'easy':level.value;
+  const pool=mockPapers[set]||practice.filter(q=>q.src===set&&(q.level==='medium'||q.level===branch));
+  const qs=pool.filter(q=>subject===-1||sub(q)===subject);
   return {ids:qs.map(q=>q.id),set,name:subject===-1?'全科模考':subjects[subject][0]+'模考',branch,subject};
  }
  function preview(reset){
   const data=chooseSet();
-  if(reset)$('#mock-minutes').value=data.subject<0?minutes.reduce((a,b)=>a+b,0):minutes[data.subject];
-  $('#mock-level').disabled=[2,3].includes(data.subject);
+  const fixed=data.branch==='fixed',times=fixed?[30,29,8,23]:minutes;
+  if(reset)$('#mock-minutes').value=data.subject<0?times.reduce((a,b)=>a+b,0):times[data.subject];
+  const level=$('#mock-level');
+  if(fixed&&level.value!=='fixed'){
+   level.dataset.previous=level.value;
+   level.value='fixed';
+  }else if(!fixed&&level.value==='fixed')level.value=level.dataset.previous||'easy';
+  level.disabled=fixed||[2,3].includes(data.subject);
+  $('#mock-source').textContent=(fixed?'FluentLab 原创固定卷':'Fluova 分支卷')+' · 非自适应 · 自定义总时长';
+  const units=data.ids.reduce((sum,id)=>sum+(byId[id].words?.length||1),0);
+  $('#mock-items').textContent=units===data.ids.length?'':`共 ${units} 个作答项。单词补全每篇 10 空，答题卡按 1 题计。`;
   $('#mock-outline').innerHTML=sections.map(s=>{
    const n=data.ids.filter(id=>sub(byId[id])===s).length;
    return n?`<div>${typeLogo(byId[data.ids.find(id=>sub(byId[id])===s)].t)}<div><b>${subjects[s][0]}</b><small>${n} 题</small></div></div>`:'';
@@ -100,18 +113,18 @@ const Mock=(()=>{
   $('#mock-total').textContent=`共 ${data.ids.length} 题`;
  }
  function lobby(){
-  return `<div class="mock-page" id="new-mock"><div class="heading"><h1>正式模考</h1>${archive.link}</div><p class="muted lead">自由切换题目，限时统一交卷。单词补全每篇计 1 题。</p>
+  return `<div class="mock-page" id="new-mock"><div class="heading"><h1>正式模考</h1>${archive.link}</div><p class="muted lead">共 ${sets.length} 套完整试卷，可选全科或单科，限时统一交卷。</p>
   <section class="panel mock-builder">
    <div class="heading"><h2>组卷设置</h2><b id="mock-total"></b></div>
    <div class="mock-fields">
-   <label>试卷<select id="mock-set">${[1,2,3,4,5].map(n=>`<option value="${n}">第 ${n} 套</option>`).join('')}</select></label>
+   <label>试卷<select id="mock-set">${sets.map(n=>`<option value="${n}">第 ${n} 套${mockPapers[n]?' · 原创':''}</option>`).join('')}</select></label>
    <label>范围<select id="mock-subject"><option value="-1">全科模考</option>${sections.map(s=>`<option value="${s}">${subjects[s][0]}单科</option>`).join('')}</select></label>
-   <label>阅读与听力分支<select id="mock-level"><option value="easy">基础</option><option value="hard">进阶</option></select></label>
+   <label>阅读与听力分支<select id="mock-level"><option value="easy">基础</option><option value="hard">进阶</option><option value="fixed" hidden>固定卷</option></select></label>
    <label>总时长（分钟）<input type="number" min="1" max="240" step="1" id="mock-minutes" required></label></div>
-   <div id="mock-outline"></div>
+   <div id="mock-outline"></div><p id="mock-items"></p>
    <p>倒计时从开始时算起，离开页面也会继续。到时自动交卷，关闭网页后会在下次打开时结算。</p>
    <p>每次交卷都会在当前浏览器保留报告、作答和录音。交卷后可按题复盘，口语与作文可选 AI 批改。</p>
-   <div class="mock-start"><small>Fluova 固定模拟卷 · 非自适应 · 自定义总时长</small>${action('mockStart','开始模考 '+icon('arrow'),'btn primary')}</div>
+   <div class="mock-start"><small id="mock-source"></small>${action('mockStart','开始模考 '+icon('arrow'),'btn primary')}</div>
   </section></div>`;
  }
  function report(){
@@ -161,7 +174,7 @@ const Mock=(()=>{
   }
   view.innerHTML=(paper?.finished&&subpath!=='new'?report():'')+lobby();
   preview(true);
-  $('.mock-fields').onchange=e=>preview(e.target.id==='mock-subject');
+  $('.mock-fields').onchange=e=>preview(['mock-subject','mock-set'].includes(e.target.id));
  }
  async function begin(retry=null){
   if(starting)return;

@@ -29,6 +29,6 @@ function resources(){
  <section class="block"><div class="heading"><h2>更多题库与模考</h2></div><div class="pair">
  ${other.map(([title,desc,url])=>`<a class="panel row" href="${url}" rel="noopener noreferrer" target="_blank"><span class="grow"><b>${title}</b><small>${desc}</small></span>${icon('link')}</a>`).join('')}</div></section>
  <section class="panel block sources"><h2>站内题目来源</h2><p>FluentLab 原创练习覆盖全部 12 种题型。本站独立开发，与 ETS 无隶属关系，站内练习均为非官方材料。</p>
- <p>模拟练习改编自 © 2026 ${ext(fluova,'Fluova contributors')}，依 ${ext(share,'CC BY-SA 4.0')} 共享。我们将题组拆分为独立练习，保留英文解析，加入中文界面与自评提示。这里包含不同难度的题目，未复现自适应组卷和计分。</p>
+ <p>第 6–10 套为 FluentLab 原创固定卷，仅用于模考。第 1–5 套模拟练习改编自 © 2026 ${ext(fluova,'Fluova contributors')}，依 ${ext(share,'CC BY-SA 4.0')} 共享。我们将题组拆分为独立练习，保留英文解析，加入中文界面与自评提示。这里包含不同难度的题目，未复现自适应组卷和计分。</p>
  <p>补充复述句选自 ${ext(tatoeba,'Tatoeba')} 的英语 ${ext(cc0,'CC0 1.0')} 语料，单句可查看出处。站内听力调用设备英语朗读，声音取决于系统和浏览器。</p></section>`;
 }
