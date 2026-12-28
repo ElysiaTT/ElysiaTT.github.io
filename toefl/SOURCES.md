@@ -32,4 +32,11 @@ TOEFL® and TOEFL iBT® are registered trademarks of ETS. This independent pract
 
 ## 专项训练中心
 
-长难句拆解的 24 句和同义替换的 64 题由 FluentLab 编写，见 `drill-bank.js`。听力精听和口语跟读分别取自本站第 4 至第 7 类听力题和第 8 类听后复述题，按句切分、去重、分组。保留原有来源与许可。Fluova 语句与改编内容继续按 CC BY-SA 4.0 共享。设备生成朗读示范，跟读自评与逐词匹配仅供练习。
+长难句拆解共 144 句，同义替换共 320 题，收录在 `drill-bank.js`。原题顺序和编号保持不变。扩充部分包括 120 句长难句及相应的语境辨义题，另有 136 道独立的同义替换题。例句、选项、中文译文和解析由 FluentLab 编写，均为专项模拟练习。
+
+- 练习参考 [ETS 阅读题型介绍](https://www.ets.org/toefl/test-takers/ibt/about/content/reading.html) 中的校园与学术阅读场景，不代表官方试题、频率或难度。
+- 句法讲解参考 [Purdue OWL 主从句辨析](https://owl.purdue.edu/owl/general_writing/punctuation/independent_and_dependent_clauses/index.html) 与 [British Council 分词结构](https://learnenglish.britishcouncil.org/free-resources/grammar/c1/participle-clauses)。答题时选择包含主句谓语的完整意群，部分意群保留助动词、副词或紧密相连的介词。
+- 词义核对使用 [Open English Wordnet 2026](https://en-word.net/downloads)。部分替换为上下文释义，不能脱离原句逐字互换。没有转载词典定义或配套例句。
+- 科普场景参考 [USGS 水循环与下渗](https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle)、[NASA 太阳系概览](https://science.nasa.gov/solar-system/solar-system-facts/) 和 [NOAA 河口生态](https://oceanservice.noaa.gov/facts/estuarylife.html)。
+
+听力精听和口语跟读分别取自本站第 4 至第 7 类听力题和第 8 类听后复述题，按句切分、去重、分组。保留原有来源与许可。Fluova 语句与改编内容继续按 CC BY-SA 4.0 共享。设备生成朗读示范，跟读自评与逐词匹配仅供练习。

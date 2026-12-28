@@ -30,6 +30,8 @@
 .tr-book p{margin:17px 0;flex:1;line-height:1.7}
 .tr-book .heading{margin:0 0 8px;min-height:22px}
 .tr-book .inline{color:var(--dark)}
+.tr-book .tr-added{align-self:flex-start;margin:-3px 0 12px;background:var(--tint);border-radius:9px;padding:7px 12px;font-size:13px}
+.tr-book .tr-added:hover{outline:1px solid var(--accent)}
 .tr-book .track{height:6px}.tr-book .track div{background:var(--accent)}
 .tr-start{margin-top:20px;justify-content:space-between;gap:14px}
 .tr-start select{flex:1;min-width:0;padding:8px 12px;background:#f8faf9}

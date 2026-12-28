@@ -6,6 +6,20 @@ const Train=(()=>{
   syn:['同义替换','Paraphrase','在完整语境中辨别近义表达和干扰项。',3,['研究方法','校园生活','学术论证','生态环境','因果与逻辑','历史与技术','校园口语','表达辨析']],
   shadow:['口语跟读','Shadowing','跟读并录音，回听对比，逐词检查转写。',2,['短句 · 1–7 词','中句 · 8–12 词','长句 · 13 词以上']]
  };
+ // Original IDs must stay stable. Ranges below follow the append order in drill-bank.js.
+ const extra={
+  syntax:[['限定性定语从句',12],['非限定性定语从句',12],['过去分词结构',12],['现在分词结构',12],['主语从句',12],['同位语与表语',12],['让步与对照',12],['时间与条件',12],['原因与目的',12],['比较与插入语',12]],
+  syn:[['长句辨义 · 定语',24],['长句辨义 · 分词',24],['长句辨义 · 名词性从句',24],['长句辨义 · 状语',24],['长句辨义 · 综合',24],['实验与数据',16],['论证与立场',16],['地质与水循环',16],['天文与观测',16],['生境与适应',16],['历史与艺术',16],['校园事务',20],['逻辑与程度',20]]
+ };
+ const starts={syntax:24,syn:64};
+ const groups={};
+ for(const [k,sections] of Object.entries(extra)){
+  groups[k]=Array.from({length:starts[k]},(_,i)=>Math.floor(i/8));
+  for(const [name,n] of sections){
+   const g=info[k][4].push(name)-1;
+   groups[k].push(...Array(n).fill(g));
+  }
+ }
  let bank,index,mode,session,q,repeatTimer,playing=false;
  const cache={};
  const title=k=>info[k][0];
@@ -40,22 +54,28 @@ const Train=(()=>{
   }
   DrillBank.syntax.forEach(([parts,translation,note],i)=>{
    const text=parts.map(x=>x[1]).join(' ');
-   add('syntax',i,Math.floor(i/8),{text,parts,translation,note,correct:parts.findIndex(p=>p[0]==='谓语')});
+   add('syntax',i,groups.syntax[i],{text,parts,translation,note,extra:i>=starts.syntax,correct:parts.findIndex(p=>p[0]==='谓语')});
   });
   DrillBank.synonyms.forEach(([sentence,answer,b,c,d,cn,note],i)=>{
    const [a,target,z]=sentence.split(/[{}]/);
-   add('syn',i,Math.floor(i/8),{a,target,z,options:[answer,b,c,d],cn,note});
+   add('syn',i,groups.syn[i],{a,target,z,extra:i>=starts.syn,options:[answer,b,c,d],cn,note});
   });
+  const sentences=new Map(bank.syntax.map(d=>[d.text,d]));
+  for(const d of bank.syn){
+   const partner=sentences.get(d.a+d.target+d.z);
+   if(partner){partner.other=d.id;d.other=partner.id}
+  }
   index=new Map(Object.values(bank).flat().map(d=>[d.id,d]));
  }
  function pool(k,g='all'){
+  if(g==='added')return bank[k].filter(d=>d.extra);
   return bank[k].filter(d=>g==='all'||(g==='miss'?row(d.id)?.ok===false:d.g===Number(g)));
  }
  function read(k){
   if(cache[k])return cache[k];
   try{
    const s=JSON.parse(sessionStorage.getItem(storage(k)));
-   if(s&&Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>index.get(id)?.kind===k)&&Array.isArray(s.turns)&&s.turns.length===s.ids.length&&Number.isInteger(s.i)&&s.i>=0&&s.i<=s.ids.length&&s.turns.every(t=>t&&typeof t.text==='string'&&Array.isArray(t.order)&&t.order.every(Number.isInteger))&&(s.g==='all'||s.g==='miss'||/^\d$/.test(s.g)))return cache[k]=s;
+   if(s&&Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>index.get(id)?.kind===k)&&Array.isArray(s.turns)&&s.turns.length===s.ids.length&&Number.isInteger(s.i)&&s.i>=0&&s.i<=s.ids.length&&s.turns.every(t=>t&&typeof t.text==='string'&&Array.isArray(t.order)&&t.order.every(Number.isInteger))&&(s.g==='all'||s.g==='miss'||s.g==='added'||(/^\d+$/.test(s.g)&&Number(s.g)<info[k][4].length)))return cache[k]=s;
   }catch{}
   return null;
  }
@@ -68,7 +88,7 @@ const Train=(()=>{
  function newSet(k,g='all',ids=null){
   const list=pool(k,g);
   if(!ids){
-   const sorted=list.sort((a,b)=>(row(a.id)?.ts||0)-(row(b.id)?.ts||0));
+   const sorted=(g==='added'?shuffled(list):list).sort((a,b)=>(row(a.id)?.ts||0)-(row(b.id)?.ts||0));
    ids=sorted.slice(0,k==='syn'?8:5).map(d=>d.id);
   }
   if(!ids.length)return toast('这一组暂时没有待练内容');
@@ -100,6 +120,7 @@ const Train=(()=>{
     return `<section class="panel tr-book s${c}">
      <div class="tr-banner"><div><small>${en}</small><h2>${name}</h2></div><img src="${c}.svg" alt=""></div>
      <p>${desc}</p>
+     ${extra[k]?act('added:'+k,icon('play',13)+' 只练新增 · '+pool(k,'added').length+' '+unit(k),'inline tr-added'):''}
      <div class="heading"><small>已练 ${n} / ${total} ${unit(k)}</small>${bad?act('miss:'+k,'重练 '+bad+' '+unit(k)+icon('repeat',14),'inline'):'<small>暂无待重练</small>'}</div>${meter(n,total)}
      <div class="tr-start"><select aria-label="${name}材料" data-track="${k}"><option value="all">全部材料</option>${labels.map((l,i)=>`<option value="${i}">${l} · ${pool(k,String(i)).length}</option>`).join('')}</select>
      ${act('new:'+k,(resume?'另开一组':'开始训练')+icon('arrow',17),'btn primary')}</div>
@@ -230,13 +251,14 @@ const Train=(()=>{
     <div class="english">${diff||esc(q.text)}</div>
     <small>删除线是多写或不同的词，下划线是原句用词。</small><p class="english tr-original">${esc(q.text)}</p>`;
   }else if(mode==='syntax'){
-   const core=q.parts.filter(([role])=>['主语','主语从句','谓语','宾语','表语','表语从句','宾语从句','形式宾语','宾语补足语','真正宾语','主语补足语','介词补足语','并列成分'].includes(role));
+   const core=q.parts.filter(([role])=>['主语','主语从句','谓语','宾语','表语','表语从句','宾语从句','形式宾语','宾语补足语','真正宾语','主语补足语','介词补足语','介词宾语','介词短语','并列成分'].includes(role));
    detail=`<h3>句子主干</h3><p class="english">${core.map(([k,s])=>k==='谓语'?`<mark>${esc(s)}</mark>`:esc(s.replace(/,$/,''))).join(' ')}</p>
     <p>${esc(q.note)}</p><div class="tr-layers">${q.parts.map(([k,s,cn])=>`<div><b>${k}</b><div><span lang="en">${esc(s)}</span><small>${esc(cn)}</small></div></div>`).join('')}</div>
     <p><b>整句译文</b>　${esc(q.translation)}</p>
     <div class="flex">${act('explain','AI 进一步讲解') }<small>将原句与所选意群发给百炼，可能计费</small></div><div id="tr-ai" role="status"></div>`;
   }else if(mode==='syn'){
-   detail=`<p class="english"><b>${esc(q.target)}</b> → ${esc(q.options[0])}</p><p>${esc(q.cn)}。${esc(q.note)}</p>`;
+   const [hint,translation]=q.note.split(' 译文　');
+   detail=`<p class="english"><b>${esc(q.target)}</b> → ${esc(q.options[0])}</p><p>${esc(q.cn)}。${esc(hint)}</p>${translation?`<small>整句译文　${esc(translation)}</small>`:''}`;
   }else{
    detail=`<p>${t.ok?'已记录本次跟读。':'已加入本专项的重练列表。'}${t.text?' 可继续对照转写和示范。':''}</p>`;
   }
@@ -269,13 +291,21 @@ const Train=(()=>{
   feedback();update();
   $('#tr-feedback').scrollIntoView({block:'nearest'});
  }
+ function pairedSet(){
+  if(!['syn','syntax'].includes(mode))return null;
+  const kind=mode==='syn'?'syntax':'syn',old=read(kind);
+  if(old&&old.i<old.ids.length)return null;
+  const ids=session.ids.map(id=>index.get(id).other).filter(Boolean);
+  return ids.length?{kind,ids}:null;
+ }
  function finish(){
   const {ids,turns}=session,n=turns.filter(t=>t.ok).length;
   const retry=turns.filter(t=>t.done&&!t.ok).length,left=turns.filter(t=>!t.done).length;
+  const pair=pairedSet();
   view.innerHTML=`<section class="tr-box panel tr-end"><a class="inline" href="#train">${icon('back',17)} 训练中心</a>
    <h1>${title(mode)} · 本组结果</h1>
    <p>${mode==='shadow'?'跟读完成':'答对'} ${n}　待重练 ${retry}　未答 ${left}</p>
-   <div class="flex">${retry?act('retry','重练本组错题','btn primary'):''}${left?act('pending','继续未答','btn primary'):''}${act('more','再练一组')}</div>
+   <div class="flex">${retry?act('retry','重练本组错题','btn primary'):''}${left?act('pending','继续未答','btn primary'):''}${act('more','再练一组')}${pair?act('pairSet','同句换练 · '+title(pair.kind)+' '+pair.ids.length+unit(pair.kind)):''}</div>
    <div class="tr-log">${ids.map((id,i)=>{
     const d=index.get(id);
     return act('jump:'+i,`<span>${pad(i+1)}</span><span lang="en">${esc(d.text||d.target)}</span><small>${!turns[i].done?'未答':turns[i].ok?'已完成':'待重练'}</small>`,'tr-line');
@@ -298,6 +328,12 @@ const Train=(()=>{
   const [cmd,k]=button.dataset.drill.split(':');
   switch(cmd){
    case 'new':return newSet(k,$('[data-track="'+k+'"]').value);
+   case 'added':return newSet(k,'added');
+   case 'pairSet':{
+    const p=pairedSet();
+    if(p)newSet(p.kind,'added',p.ids);
+    return;
+   }
    case 'miss':return newSet(k,'miss');
    case 'more':return newSet(mode,session.g==='miss'?'all':session.g);
    case 'retry':case 'pending':return newSet(mode,'miss',session.ids.filter((_,i)=>cmd==='retry'?session.turns[i].done&&!session.turns[i].ok:!session.turns[i].done));
