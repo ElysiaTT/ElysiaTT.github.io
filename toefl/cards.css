@@ -83,3 +83,54 @@
  .wm-designer h2{font-size:17px}
  .wm-spell .nb-bottom .btn{min-width:0}
 }
+
+/* Short-word contrast practice, shared by the notebook and spelling library. */
+.sw-launch{display:flex;align-items:center;gap:15px;border:1px solid #c9e5d9;border-radius:16px;background:linear-gradient(105deg,#eef9f4,#fff);margin:0 0 18px;padding:14px 19px;color:#185c49}
+.sw-launch:hover{border-color:#67a78d}
+.sw-launch>svg{margin-left:auto}
+.sw-symbol{font:700 20px/1.4 Consolas,monospace;background:#daefe5;border-radius:11px;padding:9px 14px;white-space:nowrap}
+.sw-symbol span,.sw-word strong{color:#168562}
+.sw-intro{margin-top:18px;padding:20px 26px}
+.sw-intro .heading{flex-wrap:wrap;margin-bottom:5px}
+.sw-intro p,.sw-help{color:var(--muted);font-size:14px}
+.sw-groups{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sw-groups .chip{min-height:38px;padding:8px 15px}
+.sw-groups .chip:nth-child(n+4),.sw-pattern{font:700 16px/1.2 Consolas,monospace}
+.sw-pattern{display:inline-block;background:#edf6f1;padding:3px 7px;border-radius:6px;color:#17684f;margin-right:5px}
+.sw-study .heading .flex{gap:4px}
+.sw-sentence{font:24px/2 Arial,sans-serif;color:#143a32;margin-top:20px;padding:24px 26px;background:#f2f8f5;border-radius:17px}
+.sw-word{white-space:nowrap;font-weight:600}
+#sw-answer{font:600 24px/1.5 Consolas,monospace;letter-spacing:9px;width:calc(var(--count) * (1ch + 9px) + 4px);padding:0 0 0 4px;border:0;color:#12654d;border-radius:5px;background:transparent;caret-color:#12654d;outline:none}
+#sw-answer:focus{background:#d5ecdf;box-shadow:0 0 0 2px #d5ecdf}
+.sw-help{margin:16px 0;min-height:30px}
+.sw-study .nb-reveal{margin-top:14px}
+.sw-study .nb-reveal .flex{margin:3px 0}
+.sw-study .nb-reveal h3{font-size:23px}
+.sw-why{margin-top:7px}
+.sw-compare{margin-top:14px;padding-top:12px;border-top:1px solid #183d3025;font-size:14px;color:#536d63}
+.sw-compare [lang]{font:17px/1.6 Arial,sans-serif;margin-top:5px}
+.sw-compare b,.sw-compare strong{color:var(--green)}
+.sw-study .nb-bottom{border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:760px){
+ .sw-launch{padding:12px;gap:10px}
+ .sw-launch small{font-size:12px}
+ .sw-symbol{padding:8px 10px;font-size:16px}
+ .sw-sentence{font-size:20px;margin-top:16px;padding:19px 16px}
+ #sw-answer{font-size:21px}
+ .sw-intro{padding:16px}
+ .sw-intro h2{font-size:16px}
+ .sw-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .sw-groups .chip{grid-column:span 2;padding:7px 3px}
+ .sw-groups .chip:nth-child(4),.sw-groups .chip:nth-child(5){grid-column:span 3}
+ .sw-study .nb-reveal{padding:14px}
+ .sw-study .nb-reveal p{font-size:14px}
+ .sw-study .sw-compare p{font-size:16px}
+ .sw-study .nb-bottom{margin-top:16px;padding-top:16px}
+}
+@media(max-width:365px){
+ .sw-symbol{font-size:14px;padding:7px}
+ .sw-launch{gap:7px;padding:10px}
+ .sw-launch small{font-size:11px}
+ .sw-study .panel .heading{gap:2px}
+ .sw-study .heading .flex{gap:1px}
+}

@@ -79,7 +79,7 @@ const Vocab=(()=>{
    }catch{}
   }
   prune();
-  if(sub==='book'||sub==='cards')notebook.page(sub);
+  if(['book','short','cards'].includes(sub))notebook.page(sub);
   else if(sub==='train'&&round)card();
   else dashboard();
   if(!saved)view.insertAdjacentHTML('afterbegin','<p class="red">浏览器存储不可用，暂时无法保存背词进度。</p>');
@@ -92,6 +92,7 @@ const Vocab=(()=>{
   const resume=round&&round.done.length<round.ids.length;
   view.innerHTML=`<div class="vocab">
    ${notebook.tabs(false)}
+   ${ShortWords.launcher()}
    <section class="v-hero">
     <div class="v-kicker">${icon('read',18)} 阅读专项　/　Complete the Words</div>
     <h1>单词补全训练</h1>
