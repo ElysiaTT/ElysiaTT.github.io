@@ -32,6 +32,28 @@
 
 `practice.js` 中标有 `src` 6 的 200 条英文例句筛选自 [Tatoeba](https://tatoeba.org/en/downloads) 的 [英语 CC0 数据集](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2)，按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。字段 `tid` 对应原站句子编号。没有使用 Tatoeba 的录音。
 
+## 官方练习索引与本机阅读器
+
+[ETS 备考资源](https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html)中的 2 份学生卷和 5 份教师卷为适配 2026 年题型的官方练习材料。未查到这 7 份卷曾在正式考试中使用的证明。目录按 PDF 页码（含封面）、阅读模块和题号定位。每篇第 1 至 10 题为单词补全。以下各列按模块 1、2 的顺序列出。
+
+| 原站文件 | 题目页 | 答案页 |
+| --- | --- | --- |
+| [学生卷 1](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf) | 4、9 | 13、14 |
+| [学生卷 2](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-2.pdf) | 4、9 | 13、14 |
+| [教师卷 1](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-1.pdf) | 4、8 | 12、13 |
+| [教师卷 2](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-2.pdf) | 4、9 | 13、14 |
+| [教师卷 3](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-3.pdf) | 4、9 | 13、14 |
+| [教师卷 4](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-4.pdf) | 4、9 | 13、14 |
+| [教师卷 5](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-5.pdf) | 4、9 | 13、14 |
+
+14 篇共 140 空。缺 1 格有 11 空，缺 2 格有 44 空。按完整单词长度统计，2 至 3 个字母有 29 空，去重后 12 词。这些分类有重叠，仅说明本批练习分布。另列[阅读教学讲义第 12 页](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf#page=12)，不计入统计。
+
+公开站点仅提供上述题目的索引和外链，参见 [ETS 许可说明](https://www.ets.org/legal/permissions/licensing.html)。用户选择的 PDF 通过本机浏览器核对版本，按页读取题面和答案。文件、原文和答案仅在当前页面内存中使用。答题卡在本机单独保存各题最近一次正误，不写入模考历史或同步文件。主动收词时沿用个人单词本的同步规则。
+
+本地读取使用 [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 的 [pdfjs-dist 6.5.438](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438)，按 [Apache 2.0](pdfjs/LICENSE.txt) 分发。保留原始版权声明，两个压缩模块的扩展名改为 .js，仅在选入已核对版本后加载。
+
+[Official TOEFL iBT Tests 第 1 册](https://www.mheducation.com/highered/mhp/product/official-toefl-ibt-tests-volume-1-fifth-edition.html)和[第 2 册](https://www.mheducation.com/highered/mhp/product/official-toefl-ibt-tests-volume-2-fourth-edition.html)由出版社明确标注各含 5 套已退役试卷。所列版本出版于 2024 年，仅作旧版实考材料索引，不计入新版补全练习。
+
 ## 外部资料
 
 [ETS 教学和练习资料](https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html)及其他备考平台均通过外链打开，版权和使用条件以各自网站为准。

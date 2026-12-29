@@ -12,7 +12,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
  const button=(op,html,cls='btn',attrs='')=>`<button type="button" class="${cls}" data-nb="${op}" ${attrs}>${html}</button>`;
  const sound=w=>button('sound:'+w,icon('volume',20),'circle','aria-label="播放单词发音"');
  const bookmark=w=>button('star:'+w,icon('star',21),'circle v-fav',`title="${star(w)?'移出单词本':'加入单词本'}" aria-label="${star(w)?'移出单词本':'加入单词本'}" aria-pressed="${star(w)}"`);
- const tabs=active=>`<div class="nb-top heading"><div class="nb-tabs"><a href="#vocab/book" ${active?'aria-current="page"':''}>单词本</a><a href="#vocab" ${active?'':'aria-current="page"'}>单词补全</a></div><a class="inline" href="#sync">同步与备份 ${icon('go',15)}</a></div>`;
+ const tabs=active=>`<div class="nb-top heading"><div class="nb-tabs"><a href="#vocab/book" ${active===true?'aria-current="page"':''}>单词本</a><a href="#vocab" ${active?'':'aria-current="page"'}>单词补全</a><a href="#vocab/ets" ${active==='ets'?'aria-current="page"':''}>ETS 练习</a></div><a class="inline" href="#sync">同步与备份 ${icon('go',15)}</a></div>`;
  let deck='mine',mode='quiz',goal=10,query='',filter='all',offset=0,round;
  try{
   const cfg=JSON.parse(localStorage.getItem(prefKey));
@@ -101,7 +101,7 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
     </section>
    </div>
    ${paused?`<a class="nb-resume" href="#vocab/cards">${icon('clock',18)} 继续上次 · ${decks[round.deck]} · ${round.done.length+1} / ${round.ids.length} ${icon('go',16)}</a>`:''}
-   ${deck==='core'?'<p class="wm-tip">这 163 个词取自站内 24 篇单词补全练习。点词条旁的缺字样式，回到原句补全。<button type="button" class="inline v-entry" data-v="book:core">练一组原句填空</button></p>':''}
+   ${deck==='core'?'<p class="wm-tip">这 163 个词取自站内 24 篇模拟补全练习。点词条旁的缺字样式，回到原句补全。<button type="button" class="inline v-entry" data-v="book:core">练一组原句填空</button></p>':''}
    ${deck==='short'?ShortWords.intro(scope,button):mode==='picture'?'<p class="wm-tip">全部 3,827 个内置词均有联想图。点「换个联想」可以搜索图形、改写提示。</p>':mode==='spell'?'<p class="wm-tip">每 5 词一关，最后一关按剩余词数计算。全对即可通关，拼错可以当场重试。</p>':mode==='listen'?'<p class="wm-tip">听发音选英文单词，按 P 重播。使用设备的英语语音，可切换慢速。</p>':''}
    ${WordDays.strip()}
    <div class="heading block"><h2>词条 <small>${pool().length} 词</small></h2>${button('add','＋ 收词','inline v-entry')}</div>
@@ -363,7 +363,8 @@ function createNotebook({load,get,record,star,excluded,due,mastered,mistake,labe
     if(Mock.testing())return;
     try{await load()}catch{return toast('词库加载失败，请重试')}
     if(!btn.isConnected||Mock.testing()||dialog.open)return;
-    btn.remove();openEditor(k);break;
+    if(btn.classList.contains('nb-collect'))btn.remove();
+    openEditor(k);break;
    case 'star':
     setStar(k,!star(k));
     if(saved)toast(label(k)+(star(k)?' 已加入单词本':' 已移出单词本，保留学习记录'));

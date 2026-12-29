@@ -63,6 +63,7 @@ const Vocab=(()=>{
   try{sessionStorage.setItem(storage,JSON.stringify(round))}catch{}
  }
  async function page(sub){
+  if(sub==='ets')return OfficialPractice.render(notebook.tabs);
   if(!dict){
    view.innerHTML='<p class="panel">正在载入词库…</p>';
    try{await load()}catch{
@@ -71,6 +72,7 @@ const Vocab=(()=>{
    }
    if(!location.hash.startsWith('#vocab'))return;
    sub=location.hash.split('/')[1];
+   if(sub==='ets')return OfficialPractice.render(notebook.tabs);
   }
   if(!round){
    try{
