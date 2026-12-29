@@ -93,36 +93,169 @@ const OfficialPractice=(()=>{
   view.innerHTML=`<div class="ep">
    ${tabs('ets')}
    <section class="ep-head">
-    <div class="ep-info"><b>COMPLETE THE WORDS　/　2026</b>
-     <h1>ETS 官方补词练习</h1>
-     <p>7 份免费官方练习卷 · 14 篇 · 140 空</p>
+    <div class="ep-info"><b>TOEFL iBT　/　2026.01.21 起</b>
+     <h1>ETS 官方阅读练习</h1>
+     <p>7 份新版练习卷 · 140 个补词空 · 140 道选择题</p>
      <small>来源为官方练习，未证实曾用于实考。 ${ext(official,'核对来源')}</small>
     </div>
     <div class="ep-import">
-     <b>${loaded.size?'本页已载入 '+loaded.size/2+' / 7 份':'想直接填空、自动判分？'}</b>
+     <b>${loaded.size?'本页已载入 '+loaded.size/2+' / 7 份':'想在线做题、自动判分？'}</b>
      <p>${loaded.size?'选好下方范围后即可开始。':'点「原题」保存 ETS 原版 PDF，再选择文件，可多选。'}文件仅在本页读取，不上传，刷新后需重选。</p>
      <div class="flex">${choose()}${loaded.size?`<button class="inline" data-ep="clear" ${loading?'disabled':''}>关闭文件</button>`:''}</div>
      <small role="status" id="ep-note">${esc(message)}</small>
     </div>
    </section>
-   ${shortList()}
+   ${switcher()}
+   ${mcMode()?choiceDirectory():`${shortList()}
    <div class="ep-filter">${Object.entries(scopes).map(([s,t])=>`<a class="chip${scope===s?' active':''}" ${scope===s?'aria-current="page"':''} href="${dest(s)}">${t} <b>${count(s)}</b></a>`).join('')}</div>
    <div class="heading ep-summary"><div><h2>${scopes[scope]} · ${count(scope)} 空</h2>
     <small>${saving?'本机已练 '+attempted+' / 140 空':'本机保存不可用'} · 数字为原卷题号。也可对照 PDF 用答题卡自评。</small></div>
     ${next?`<a class="btn primary" href="${dest(scope,next.id)}">开始练习 · ${ready.reduce((n,e)=>n+selected(e).length,0)} 空 ${icon('arrow',16)}</a>`:''}
    </div>
    <div class="pair ep-list">${[...ready,...entries.filter(e=>!loaded.has(e.id))].map(card).join('')||'<p class="panel">暂无错题。答错的空会出现在这里，重做答对后移出。</p>'}</div>
-   <p class="ep-note">PDF 页码从封面起算。每空仅在本机记录最近正误，不计入模拟考试成绩。原卷及答案版权归 ETS。另见 ${ext('https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf#page=12','阅读讲义练习 p.12')}。</p>
-   ${pastSources()}
+   <p class="ep-note">PDF 页码从封面起算。每空仅在本机记录最近正误，不计入模拟考试成绩。原卷及答案版权归 ETS。另见 ${ext('https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf#page=12','阅读讲义练习 p.12')}。</p>`}
+   ${updatedSources()}
   </div>`;
  }
- function pastSources(){
-  const url='https://www.mheducation.com/highered/mhp/product/';
-  return `<section class="panel ep-source">
-   <h2>有实考出处的旧版真题</h2>
-   <p>出版社注明以下两册各收录 5 套已退役试卷，均为 2024 年出版。可参考旧版阅读、听力等材料，不含 2026 新增的单词补全题型。书籍需购买或借阅。</p>
-   <div class="flex">${ext(url+'official-toefl-ibt-tests-volume-1-fifth-edition.html','第 1 册 · 第五版')}${ext(url+'official-toefl-ibt-tests-volume-2-fourth-edition.html','第 2 册 · 第四版')}</div>
-  </section>`;
+ const readings=[
+  ['电子账单与农贸市场','镜像识别实验'],
+  ['艺术活动与健身房','选择心理'],
+  ['公寓维修与审计安排','体育与社会融合'],
+  ['在线课程与楼宇维护','人体微生物群'],
+  ['员工会议与咨询邮件','城市化对鸟类的影响'],
+  ['烹饪课与年度会议','摄影史'],
+  ['语言交流与服务器维护','输水道'],
+  ['餐桌预订与团队消息','睡眠模式'],
+  ['公寓维护与阅览室','高空急流'],
+  ['就诊通知与志愿者招募','电视的黄金时代'],
+  ['餐厅预订与图书馆表格','古埃及医学'],
+  ['摄影课与管理工作坊','欧洲戏剧起源'],
+  ['快递与读书活动','维京人的航海工具'],
+  ['工作坊与独立书店','文艺复兴艺术']
+ ];
+ const typesMC={reading:'全部选择题',daily:'日常阅读',academic:'学术阅读',missed:'选择题错题'};
+ const mcMode=()=>Object.hasOwn(typesMC,scope);
+ const switcher=()=>`<div class="ep-kinds"><a href="${dest('all')}" ${!mcMode()?'aria-current="page"':''}>单词补全 <b>140</b></a><a href="${dest('reading')}" ${mcMode()?'aria-current="page"':''}>阅读选择 <b>140</b></a></div>`;
+ function mcIds(e,s=scope){
+  return Array.from({length:10},(_,n)=>n+10).filter(i=>
+   s==='reading'||(s==='daily'&&i<15)||(s==='academic'&&i>=15)||(s==='missed'&&results[key(e,i)]===false));
+ }
+ const mcCount=(s,list=entries)=>list.reduce((n,e)=>n+mcIds(e,s).length,0);
+ function choiceDirectory(){
+  const ready=entries.filter(e=>loaded.has(e.id)&&mcIds(e).length);
+  const next=ready.find(e=>mcIds(e).some(i=>results[key(e,i)]!==true))||ready[0];
+  const done=entries.reduce((n,e)=>n+mcIds(e,'reading').filter(i=>typeof results[key(e,i)]==='boolean').length,0);
+  const cards=[...ready,...entries.filter(e=>!loaded.has(e.id))].map(e=>{
+   const ids=mcIds(e);
+   if(!ids.length)return '';
+   const title=scope==='daily'?readings[e.id][0]:scope==='academic'?readings[e.id][1]:readings[e.id].join(' · ');
+   const q=e.q+(ids[0]>=15?2:0);
+   return `<article class="panel ep-card">
+    <div class="heading"><small>${e.name}　/　模块 ${e.module}</small><small class="ep-state">${loaded.has(e.id)?'已载入 · ':''}${ids.length} 题</small></div>
+    <h3>${title}</h3>
+    <div class="ep-numbers" aria-label="原卷题号">${ids.map(i=>`<span class="${results[key(e,i)]===true?'ok':results[key(e,i)]===false?'miss':''}">${i+1}</span>`).join('')}</div>
+    <div class="ep-actions">${pdf({...e,q})}${pdf(e,true)}<a class="btn${loaded.has(e.id)?' primary':''}" href="${dest(scope,e.id)}">${loaded.has(e.id)?'开始答题':'打开练习'}${icon('arrow',15)}</a></div>
+   </article>`;
+  }).join('');
+  return `<div class="ep-filter mc-filters">${Object.entries(typesMC).map(([s,t])=>`<a class="chip${scope===s?' active':''}" ${scope===s?'aria-current="page"':''} href="${dest(s)}">${t} <b>${mcCount(s)}</b></a>`).join('')}</div>
+   <div class="heading ep-summary"><div><h2>${typesMC[scope]} · ${mcCount(scope)} 题</h2>
+    <small>${saving?'本机已练 '+done+' / 140 题':'本机无法保存'} · 每个模块第 11–15 题为日常阅读，第 16–20 题为学术阅读。</small></div>
+    ${next?`<a class="btn primary" href="${dest(scope,next.id)}">开始练习 · ${mcCount(scope,ready)} 题 ${icon('arrow',16)}</a>`:''}</div>
+   <div class="pair ep-list">${cards||'<p class="panel">暂无选择题错题。答错的题会出现在这里，重做答对后移出。</p>'}</div>
+   <p class="ep-note">每题仅在本机记录最近正误，不计入模考成绩。原卷及答案版权归 ETS。</p>`;
+ }
+ function choiceView(){
+  const {entry:e,ids,typed,grades,at}=round;
+  const i=ids[at], data=loaded.get(e.id), question=data?.choices[i-10];
+  const back=`<a class="inline" href="${dest(scope)}">${icon('back',16)} 返回目录</a>`;
+  const tag=`${e.name} · 模块 ${e.module}`;
+  const top=`<div class="heading">${back}<small>${tag} · ${typesMC[scope]}</small></div>`;
+  if(!question){
+   view.innerHTML=`<div class="ep ep-exercise">${top}<section class="panel">
+    <div class="heading"><h2>载入${e.name}</h2>${pdf({...e,q:e.q+(i>=15?2:0)})}</div>
+    <p>请先从 ETS 原题页保存这份 PDF。选入后即可在本页阅读、选答案和自动判分。</p>
+    <p class="ep-note">文件只在本页读取，不上传。也可打开原题自行作答，完成后对照 ${pdf(e,true)}。</p>
+    ${choose()}<small id="ep-note" role="status">${esc(message)}</small></section></div>`;
+   return;
+  }
+  const answered=typeof grades[i]==='boolean',last=at===ids.length-1;
+  const ok=Object.values(grades).filter(Boolean).length;
+  const title=readings[e.id][i>=15?1:0];
+  const passage=question.passage.map((s,j)=>j?`<p>${esc(s)}</p>`:`<h3>${esc(s)}</h3>`).join('');
+  const answer=question.opts.map((s,n)=>{
+   const letter='ABCD'[n], chosen=typed[i]===letter;
+   const cls=answered?(letter===question.correct?'right':chosen?'wrong':''):chosen?'chosen':'';
+   return `<button class="emc-opt ${cls}" data-mc="${letter}" aria-pressed="${chosen}" ${answered?'disabled':''}><b>${letter}</b><span>${esc(s)}</span></button>`;
+  }).join('');
+  view.innerHTML=`<div class="ep ep-exercise emc">
+   ${top}
+   <div class="heading emc-meta"><h2>${title}</h2><span>第 ${at+1} / ${ids.length} 题</span></div>
+   ${meter(at+Number(answered),ids.length)}
+   <div class="emc-split">
+    <section class="panel emc-text">
+     <div class="heading"><b>${i>=15?'学术阅读':'日常阅读'}</b>${ext(e.link+'#page='+question.source,'原文 p.'+question.source)}</div>
+     <article lang="en">${passage}</article>
+    </section>
+    <section class="panel emc-work">
+     <div class="heading"><b>原卷第 ${i+1} 题</b>${pdf({...e,q:question.page})}</div>
+     <h3 lang="en">${esc(question.question)}</h3><div class="emc-options" lang="en">${answer}</div>
+     ${answered?`<div class="emc-feedback ${grades[i]?'ok':'miss'}" role="status"><strong>${grades[i]?'回答正确':'你选了 '+typed[i]+'，正确答案为 '+question.correct}</strong>${pdf(e,true)}</div>`:''}
+     <div class="ep-end"><b>答对 ${ok} / 已答 ${Object.keys(grades).length}</b>
+      <button class="btn primary" data-mc="enter">${answered?(last?'本组结果':'下一题'):'提交'} ${icon('arrow',15)}</button></div>
+     <small class="ep-note">A–D 选择 · Enter 提交，再按一次继续${saving?'':' · 未保存'}</small>
+    </section>
+   </div>
+  </div>`;
+ }
+ function mcSummary(){
+  const {entry:e,ids,grades}=round;
+  round.finished=true;
+  const missed=ids.filter(i=>!grades[i]);
+  const again=entries.find(v=>v.id>e.id&&loaded.has(v.id)&&mcIds(v).length);
+  view.innerHTML=`<div class="ep ep-exercise">
+   <div class="heading"><a href="${dest(scope)}" class="inline">${icon('back',16)} 返回目录</a><small>${e.name} · 模块 ${e.module}</small></div>
+   <section class="panel"><h2>本组答对 ${ids.length-missed.length} / ${ids.length} 题</h2>
+    <div class="ep-numbers">${ids.map(i=>`<span class="${grades[i]?'ok':'miss'}">${i+1}</span>`).join('')}</div>
+    <div class="flex">${missed.length?'<button class="btn" data-mc="retry">只练错题</button>':''}
+     <a href="${dest(scope,again?.id)}" class="btn primary" data-mc-next>${again?'下一组':'返回目录'}</a>${pdf(e,true)}</div>
+   </section></div>`;
+ }
+ function mcAction(code){
+  if(!round||!mcMode()||!loaded.has(round.entry.id))return;
+  const {ids,entry,grades,typed,at}=round;
+  if(round.finished){
+   if(code==='retry'){
+    round={entry,ids:ids.filter(i=>!grades[i]),scope,typed:{},grades:{},at:0};
+    choiceView();
+   }else if(code==='enter')$('[data-mc-next]')?.click();
+   return;
+  }
+  const i=ids[at];
+  if(code==='enter'){
+   if(typeof grades[i]==='boolean'){
+    const tasks=loaded.get(entry.id).choices;
+    if(at+1===ids.length)mcSummary();
+    else{
+     const same=tasks[i-10].source===tasks[ids[at+1]-10].source;
+     round.at++;choiceView();
+     if(same&&matchMedia('(max-width:850px)').matches){
+      $('.emc-work').scrollIntoView({block:'start'});
+      return;
+     }
+    }
+    window.scrollTo(0,0);
+   }else{
+    if(!typed[i])return toast('请先选择答案');
+    grades[i]=typed[i]===loaded.get(entry.id).choices[i-10].correct;
+    saveGrades();choiceView();
+   }
+  }else if(typeof grades[i]!=='boolean'&&/^[ABCD]$/.test(code)){
+   typed[i]=code;
+   for(const button of $$('.emc-opt')){
+    const active=button.dataset.mc===code;
+    button.classList.toggle('chosen',active);button.setAttribute('aria-pressed',String(active));
+   }
+  }
  }
  function field(entry,i){
   const n=entry.gaps[i], val=round.typed[i]||'';
@@ -202,8 +335,14 @@ const OfficialPractice=(()=>{
  }
  function page(tabs){
   const [,,mode,id]=location.hash.split('/');
-  scope=Object.hasOwn(scopes,mode)?mode:'all';
+  scope=Object.hasOwn(scopes,mode)||Object.hasOwn(typesMC,mode)?mode:'all';
   const entry=entries[Number(id)-1];
+  if(mcMode()){
+   if(round?.entry===entry&&round?.scope===scope)return round.finished?mcSummary():choiceView();
+   if(!entry||!mcIds(entry).length)return directory(tabs);
+   round={entry,scope,ids:mcIds(entry),typed:{},grades:{},at:0};
+   return choiceView();
+  }
   if(entry&&round?.entry===entry&&round.scope===scope){draw();return}
   if(!entry||!selected(entry).length){directory(tabs);return}
   round={entry,scope,ids:selected(entry),typed:{},grades:{},checked:false};
@@ -224,7 +363,7 @@ const OfficialPractice=(()=>{
    let bad=0;
    const picked=[...files];
    if(picked.length>7){info('一次最多选 7 份 ETS 原卷。');return}
-   const {readVolume}=await import('./ets-reader.js?v=1');
+   const {readVolume}=await import('./ets-reader.js?v=2');
    for(const [i,file] of picked.entries()){
     info(`正在读取 ${i+1} / ${picked.length}…`);
     try{
@@ -242,7 +381,7 @@ const OfficialPractice=(()=>{
   }finally{
    loading=false;
    if($('.ep-exercise')&&round&&!round.checked){
-    draw();
+    if(mcMode())choiceView();else draw();
     if(message&&loaded.has(round.entry.id))toast(message);
     else if(loaded.has(round.entry.id))$('.ep-input')?.focus({preventScroll:true});
    }else if($('.ep-list'))directory(currentTabs);
@@ -252,6 +391,8 @@ const OfficialPractice=(()=>{
   if(e.target.id==='ep-files')load(e.target.files);
  });
  document.addEventListener('click',e=>{
+  const mc=e.target.closest('[data-mc]');
+  if(mc&&!mc.disabled){mcAction(mc.dataset.mc);return}
   const target=e.target.closest('[data-ep]');
   if(!target||target.disabled)return;
   const [action,arg]=target.dataset.ep.split(':');
@@ -290,6 +431,12 @@ const OfficialPractice=(()=>{
  document.addEventListener('beforeinput',e=>{if(e.inputType==='deleteContentBackward')back(e)});
  document.addEventListener('keydown',e=>{
   if(!round||!$('.ep-exercise')||dialog.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
+  if(mcMode()){
+   if(!loaded.has(round.entry.id)||e.target.closest('input,select,textarea')||e.key==='Enter'&&e.target.closest('a,button:not(.emc-opt)'))return;
+   const code=e.key==='Enter'?'enter':e.key.toUpperCase();
+   if(code==='enter'||/^[A-D]$/.test(code)){e.preventDefault();if(!e.repeat)mcAction(code)}
+   return;
+  }
   if(e.key==='Backspace')return back(e);
   if(e.key!=='Enter'||(e.target!==document.body&&!e.target.matches('.ep-input')))return;
   e.preventDefault();if(e.repeat)return;
@@ -298,5 +445,5 @@ const OfficialPractice=(()=>{
   if(empty){empty.focus();return}
   check();
  });
- return {render,pastSources};
+ return {render};
 })();

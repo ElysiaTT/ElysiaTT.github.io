@@ -36,7 +36,7 @@
 
 [ETS 备考资源](https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html)中的 2 份学生卷和 5 份教师卷为适配 2026 年题型的官方练习材料。未查到这 7 份卷曾在正式考试中使用的证明。目录按 PDF 页码（含封面）、阅读模块和题号定位。每篇第 1 至 10 题为单词补全。以下各列按模块 1、2 的顺序列出。
 
-| 原站文件 | 题目页 | 答案页 |
+| 原站文件 | 各模块首道阅读题页 | 答案页 |
 | --- | --- | --- |
 | [学生卷 1](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf) | 4、9 | 13、14 |
 | [学生卷 2](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-2.pdf) | 4、9 | 13、14 |
@@ -46,13 +46,21 @@
 | [教师卷 4](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-4.pdf) | 4、9 | 13、14 |
 | [教师卷 5](https://www.ets.org/pdfs/toefl/toefl-ibt-teachers-resources-practice-test-5.pdf) | 4、9 | 13、14 |
 
-14 篇共 140 空。缺 1 格有 11 空，缺 2 格有 44 空。按完整单词长度统计，2 至 3 个字母有 29 空，去重后 12 词。这些分类有重叠，仅说明本批练习分布。另列[阅读教学讲义第 12 页](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf#page=12)，不计入统计。
+每个模块的第 11–15 题是日常阅读，第 16–20 题是学术阅读。共 28 份日常文本和 14 篇学术文章，各 70 道选择题。题目与相应模块的补词题使用同一答案页。浏览器对本地 PDF 文本重新排版，图文样式以「原文」链接打开的 PDF 为准。
+
+单词补全 14 篇共 140 空。缺 1 格有 11 空，缺 2 格有 44 空。按完整单词长度统计，2 至 3 个字母有 29 空，去重后 12 词。这些分类有重叠，仅说明本批练习分布。另列[阅读教学讲义第 12 页](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf#page=12)，不计入统计。
 
 公开站点仅提供上述题目的索引和外链，参见 [ETS 许可说明](https://www.ets.org/legal/permissions/licensing.html)。用户选择的 PDF 通过本机浏览器核对版本，按页读取题面和答案。文件、原文和答案仅在当前页面内存中使用。答题卡在本机单独保存各题最近一次正误，不写入模考历史或同步文件。主动收词时沿用个人单词本的同步规则。
 
 本地读取使用 [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 的 [pdfjs-dist 6.5.438](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438)，按 [Apache 2.0](pdfjs/LICENSE.txt) 分发。保留原始版权声明，两个压缩模块的扩展名改为 .js，仅在选入已核对版本后加载。
 
-[Official TOEFL iBT Tests 第 1 册](https://www.mheducation.com/highered/mhp/product/official-toefl-ibt-tests-volume-1-fifth-edition.html)和[第 2 册](https://www.mheducation.com/highered/mhp/product/official-toefl-ibt-tests-volume-2-fourth-edition.html)由出版社明确标注各含 5 套已退役试卷。所列版本出版于 2024 年，仅作旧版实考材料索引，不计入新版补全练习。
+## 新版资料筛选
+
+后续仅收录明确适配 [2026 年 1 月 21 日起 TOEFL iBT 结构](https://www.toefl.cn/test-takers/ibt/about/content.html)的试题和备考材料。按实际题型和来源说明核对，不根据上传日期判断。官方练习、教学示例与模拟题分别标示。只有能核实曾用于正式考试的材料才标为实考题。相同材料的不同入口只计一次。
+
+- ETS [机考体验 1](https://www.ets.org/toefl/test-takers/ibt/prepare/sample-test-jan-2026-1.html) 和 [机考体验 2](https://www.ets.org/toefl/test-takers/ibt/prepare/sample-test-jan-2026-2.html) 在 [ETS 日本新版专题](https://www.toefl-ibt.jp/test_takers/toefl_ibt/202601/) 中对应上述学生卷 1、2，不另计套数。
+- [阅读](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-reading.pdf)、[听力](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-listening.pdf)、[口语](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-speaking.pdf)、[写作](https://www.ets.org/pdfs/toefl/toefl-ibt-lesson-plan-writing.pdf)讲义提供课堂练习。部分示例与学生卷重合，不纳入整卷和站内判分数量。
+- [第八版官方指南](https://www.mheducation.com/highered/mhp/product/official-guide-toefl-ibt-test-eighth-edition.html)包含两套新版练习。书籍和 [ETS 与 Study.com 合作课程](https://www.ets.org/newsroom/toefl-studycom-partnership.html)属于外部付费资料，未导入站内题库。
 
 ## 外部资料
 
