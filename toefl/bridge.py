@@ -25,7 +25,7 @@ SESSION = secrets.token_urlsafe(32)
 MODEL_DIR = ROOT.parents[1] / "fluentlab-tools" / "vosk-model-small-en-us-0.15"
 OFFLINE = (MODEL_DIR / "am/final.mdl").is_file() and find_spec("vosk") is not None
 QUOTA = "百炼免费额度已用尽，已按账户设置停止调用。若要继续使用此模型，请在百炼控制台检查免费额度和付费设置。"
-ASSETS = {"ets-practice.css", "ets-practice.js", "ets-reader.js", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js", "pdfjs/LICENSE.txt",
+ASSETS = {"ets-practice.css", "ets-practice.js", "ets-reader.js", "ets-forms.js", "ets-media.js", "ets-skills.js", "ets-skills.css", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js", "pdfjs/LICENSE.txt",
           "train.css", "train.js", "drill-bank.js", "vocab.css", "vocab.js", "notebook.js", "short-words.js", "word-days.js", "word-modes.js", "word-art.js", "cards.css", "words.js", "VOCAB.md", "SOURCES.md",
           "index.html", "style.css", "app.js", "bank.js", "practice.js", "papers.js", "resources.js",
           "exam.css", "mock.css", "mock.js", "history.js", "sync.js", "sync.css",

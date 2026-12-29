@@ -112,6 +112,9 @@ export async function readVolume(file,entries){
  try{
   const doc=await task.promise, out=[];
   for(const entry of entries.filter(e=>e.volume===volume))out.push([entry.id,await parse(doc,entry)]);
+  const {parseSections}=await import('./ets-forms.js?v=1');
+  const full=await parseSections(doc,volume);
+  out[0][1].sections=full;
   return out;
  }finally{
   await task.destroy();

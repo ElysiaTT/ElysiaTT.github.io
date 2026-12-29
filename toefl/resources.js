@@ -1,4 +1,6 @@
 const ets='https://www.ets.org/content/dam/ets-org/pdfs/toefl/';
+const etsEndings=['files','files','file','file','','files','files'];
+const etsAudio=i=>ets+`${i<2?'student':'teacher'}-practice-test-${i<2?i+1:i-1}-audio${etsEndings[i]?'-'+etsEndings[i]:''}.zip`;
 const official='https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html';
 const fluova='https://github.com/emrecpn/fluova';
 const share='https://creativecommons.org/licenses/by-sa/4.0/';
@@ -38,13 +40,13 @@ function resources(){
  ['口语评分标准','speaking-rubrics.pdf'],['写作评分标准','writing-rubrics.pdf'],['口语分级示例','speaking-performance-levels.pdf'],['示例录音','sample-responses-audio-files.zip']
  ];
  return `<h1>新版托福备考资源</h1><p class="muted lead">仅选用适配 2026 年 1 月 21 日起考试的资料。部分外部平台需要注册或付费。</p>
- <div class="flex block"><a class="btn primary" href="#vocab/ets">ETS 补词练习 · 14 篇 ${icon('arrow',16)}</a><a class="btn" href="#vocab/ets/reading">阅读选择 · 140 题 ${icon('arrow',16)}</a><a class="inline" href="#vocab/ets/short">只练两三字母词 ${icon('go',16)}</a></div>
+ <div class="flex block"><a class="btn primary" href="#vocab/ets">ETS 补词练习 · 14 篇 ${icon('arrow',16)}</a><a class="btn" href="#vocab/ets/reading">阅读选择 · 140 题 ${icon('arrow',16)}</a><a class="btn" href="#vocab/ets/listening">听力 · 238 题</a><a class="btn" href="#vocab/ets/speaking">口语 · 77 题</a><a class="btn" href="#vocab/ets/writing">写作 · 84 题</a><a class="inline" href="#vocab/ets/short">只练两三字母词 ${icon('go',16)}</a></div>
  <section class="panel block"><div class="heading"><h2>ETS 官方练习卷</h2>${ext(official,'资源原页')}</div>
- ${['files','files','file','file','','files','files'].map((ending,i)=>{
+ ${etsEndings.map((_,i)=>{
   const num=i<2?i+1:i-1;
   const stem=i<2?'full-length':'teachers-resources';
   const pdf=ets+`toefl-ibt-${stem}-practice-test-${num}.pdf`;
-  const zip=ets+`${i<2?'student':'teacher'}-practice-test-${num}-audio${ending?'-'+ending:''}.zip`;
+  const zip=etsAudio(i);
   return `<div class="row resource"><b class="grow">${i<2?'学生':'教师'}练习卷 0${num}</b>${ext(pdf,'试卷 PDF')}${ext(zip,'音频 ZIP')}</div>`;
  }).join('')}
  <div class="flex guides">${guides.map(([name,path])=>ext(ets+path,name,'btn')).join('')}</div></section>

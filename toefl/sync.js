@@ -233,7 +233,7 @@ const Sync=(()=>{
   localStorage.setItem(key,JSON.stringify(data.study));
   db=clone(data.study);prior=clone(db);
   Mock.reload();
-  if(!location.hash.startsWith('#sync')&&!dialog.open&&(!$('input:focus,textarea:focus,select:focus')||location.hash==='#vocab/train')&&(!location.hash.startsWith('#mock')||location.hash==='#mock/history'))render();
+  if(!$('.es-study')&&!location.hash.startsWith('#sync')&&!dialog.open&&(!$('input:focus,textarea:focus,select:focus')||location.hash==='#vocab/train')&&(!location.hash.startsWith('#mock')||location.hash==='#mock/history'))render();
  }
  async function derive(pass,salt){
   const raw=await subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);

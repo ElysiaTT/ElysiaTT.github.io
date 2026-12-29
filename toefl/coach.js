@@ -85,7 +85,7 @@ const Coach=(()=>{
   ${speak?`<div class="flex coach-tools"><select id="engine" aria-label="语音转写方式">
    <option value="offline">离线转写 · 本机</option><option value="transcribe">Paraformer · 百炼</option>
   </select>${btn('asr','转写录音','btn asr')}</div>
-  <small id="send-note">离线转写在本机处理。模考录音备份由同步设置控制。也可直接填写口述内容。</small>
+  <small id="send-note">离线转写在本机处理。${q.kind==='official'?'本题录音仅保存在本机。':'模考录音备份由同步设置控制。'}也可直接填写口述内容。</small>
   <label class="speech-label" for="spoken">我的回答 <small id="asr-result">可手动修正转写</small></label>
   <textarea id="spoken" rows="3" maxlength="8000" spellcheck="false" placeholder="Type or transcribe your answer here…"></textarea>
   <div id="comparison"></div>`:''}
@@ -139,6 +139,7 @@ const Coach=(()=>{
  function compare(){
   const target=$('#comparison');
   if(!target||item?.t!==7)return;
+  if(item.kind==='official'&&!$('#spoken').value.trim()){target.replaceChildren();return}
   const parts=align(transcript(item),$('#spoken').value);
   const total=parts.filter(x=>x[0]!=='extra').length;
   const right=parts.filter(x=>x[0]==='same').length;
@@ -193,10 +194,10 @@ const Coach=(()=>{
  function reset(){cancel();audioBlob=null}
  async function runAI(asr){
   if(job||!item||!self(item))return;
-  if(recorder?.state==='recording')return note('请先停止录音。',true);
+  if(recorder?.state==='recording'||EtsSkills.isRecording())return note('请先停止录音。',true);
   if(asr&&!audioBlob)return note('请先在上方录一段英语，再转写。',true);
   const spoken=voice();
-  const answer=spoken?$('#spoken').value.trim():ans.essay.trim();
+  const answer=spoken?$('#spoken').value.trim():item.kind==='official'?$('#es-essay').value.trim():ans.essay.trim();
   if(!asr&&!countWords(answer))return note(spoken?'请先转写录音，或手动输入你的英文回答。':'请先写下你的英文作答。',true);
   if(!asr&&answer.length>8000)return note('单次最多批改 8000 个字符。',true);
   if(!auth){settings();return}
@@ -225,6 +226,7 @@ const Coach=(()=>{
     $('#asr-result').textContent=(path==='offline'?'本机 Vosk':'Paraformer')+' · 可编辑';
     $('#report').replaceChildren();compare();
     if(q.kind==='shadow')Train.saveSpoken(data.text);
+    if(q.kind==='official')EtsSkills.saveText(data.text);
    }else present(data);
    const target=asr?$('#spoken'):$('#report');
    target.scrollIntoView({block:'nearest',behavior:'smooth'});

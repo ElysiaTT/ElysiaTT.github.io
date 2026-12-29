@@ -124,7 +124,7 @@ let list=[], filterSrc='all', searchText='', page=0,filterStatus='all';
 function bankPage(id){
  const idx=/^[0-3]$/.test(id)?Number(id):-1;
  const tab=(i,title)=>`<a class="chip ${i===idx?'active':''}" href="#bank${i<0?'':'/'+i}">${title}</a>`;
- return `<h1>练习题库</h1><p class="muted lead">${all.length} 个练习 · 12 种题型 · 单词补全每篇计 1 题</p>${idx<=0?'<div class="flex"><a class="inline v-entry" href="#vocab">单词补全专项 · 背单词 ↗</a><a class="inline v-entry" href="#vocab/ets">ETS 新版阅读练习 ↗</a></div>':''}
+ return `<h1>练习题库</h1><p class="muted lead">${all.length} 个练习 · 12 种题型 · 单词补全每篇计 1 题</p>${idx<=0?'<div class="flex"><a class="inline v-entry" href="#vocab">单词补全专项 · 背单词 ↗</a><a class="inline v-entry" href="#vocab/ets">ETS 新版四科练习 ↗</a></div>':''}
  <div class="filters block">${tab(-1,'全部科目')}${subjects.map(([name],i)=>tab(i,name)).join('')}
  <select id="source" aria-label="题目来源">${[['all','全部题源'],['sets','全部 Fluova 模拟题'],...[0,1,2,3,4,5,6].map(n=>[n,sourceName(n)])].map(([n,name])=>`<option value="${n}" ${String(n)===filterSrc?'selected':''}>${name}</option>`).join('')}</select></div>
  <div class="filters"><label class="search">${icon('search')}<input type="search" id="query" placeholder="搜索英文关键词或题型" value="${esc(searchText)}" aria-label="搜索题库"></label>
@@ -460,6 +460,7 @@ function stopSpeaking(){
  if($('.listen'))$('.listen').innerHTML=icon('volume',21)+' 播放音频';
 }
 function stopMedia(){
+ EtsSkills.leave();
  Train.stop();
  Coach.reset();
  stopSpeaking();clearInterval(elapsedTimer);clearInterval(recordTimer);requestNo++;

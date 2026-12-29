@@ -24,7 +24,7 @@ const OfficialPractice=(()=>{
   const link='https://www.ets.org/pdfs/toefl/toefl-ibt-'+(student?'full-length':'teachers-resources')+'-practice-test-'+num+'.pdf';
   return {id,title,volume,name,module:id%2+1,q,a,link,gaps:[...digits].map(Number),short:indices.map(n=>n-1)};
  });
- const loaded=new Map();
+ const loaded=new Map(),audio=new Map();
  const scopes={all:'全部',short:'两三字母词',one:'缺 1 格',two:'缺 2 格',wrong:'错题'};
  const storage='fluentlab-official-ctw-v1';
  let results={},saving=true,scope='all',round,loading=false,message='';
@@ -47,8 +47,8 @@ const OfficialPractice=(()=>{
  const count=s=>entries.reduce((n,e)=>n+selected(e,s).length,0);
  const dest=(s,id)=>'#vocab/ets/'+s+(id==null?'':'/'+(id+1));
  const pdf=(e,answer=false)=>ext(e.link+'#page='+(answer?e.a:e.q),(answer?'答案':'原题')+' p.'+(answer?e.a:e.q));
- const choose=()=>`<button data-ep="import" class="btn primary" ${loading?'disabled':''}>${icon('folder',17)} ${loading?'读取中…':'选择本机 PDF'}</button>
-   <input hidden id="ep-files" type="file" multiple accept="application/pdf,.pdf">`;
+ const choose=()=>`<button data-ep="import" class="btn primary" ${loading?'disabled':''}>${icon('folder',17)} ${loading?'读取中…':'选择 PDF 或原音 ZIP'}</button>
+   <input hidden id="ep-files" type="file" multiple accept="application/pdf,application/zip,.pdf,.zip">`;
  function card(e){
   const ids=selected(e);
   if(!ids.length)return '';
@@ -91,7 +91,7 @@ const OfficialPractice=(()=>{
   const ready=entries.filter(e=>loaded.has(e.id)&&selected(e).length);
   const next=ready.find(e=>selected(e).some(i=>results[key(e,i)]!==true))||ready[0];
   view.innerHTML=`<div class="ep">
-   ${tabs('ets')}
+   ${tabs('ets')}${EtsSkills.nav('reading')}
    <section class="ep-head">
     <div class="ep-info"><b>TOEFL iBT　/　2026.01.21 起</b>
      <h1>ETS 官方阅读练习</h1>
@@ -99,9 +99,9 @@ const OfficialPractice=(()=>{
      <small>来源为官方练习，未证实曾用于实考。 ${ext(official,'核对来源')}</small>
     </div>
     <div class="ep-import">
-     <b>${loaded.size?'本页已载入 '+loaded.size/2+' / 7 份':'想在线做题、自动判分？'}</b>
+     <b>${loaded.size?'本页已载入 '+loaded.size/2+' / 7 份':audio.size?'请选择原卷 PDF':'想在线做题、自动判分？'}${audio.size?' · 原音 '+audio.size+' / 7':''}</b>
      <p>${loaded.size?'选好下方范围后即可开始。':'点「原题」保存 ETS 原版 PDF，再选择文件，可多选。'}文件仅在本页读取，不上传，刷新后需重选。</p>
-     <div class="flex">${choose()}${loaded.size?`<button class="inline" data-ep="clear" ${loading?'disabled':''}>关闭文件</button>`:''}</div>
+     <div class="flex">${choose()}${loaded.size||audio.size?`<button class="inline" data-ep="clear" ${loading?'disabled':''}>关闭文件</button>`:''}</div>
      <small role="status" id="ep-note">${esc(message)}</small>
     </div>
    </section>
@@ -335,6 +335,10 @@ const OfficialPractice=(()=>{
  }
  function page(tabs){
   const [,,mode,id]=location.hash.split('/');
+  if(EtsSkills.has(mode)){
+   round=null;
+   return EtsSkills.page({mode,tabs,entries,loaded,audio,choose,loading,message});
+  }
   scope=Object.hasOwn(scopes,mode)||Object.hasOwn(typesMC,mode)?mode:'all';
   const entry=entries[Number(id)-1];
   if(mcMode()){
@@ -359,14 +363,20 @@ const OfficialPractice=(()=>{
   loading=true;
   const info=t=>{message=t;if($('#ep-note'))$('#ep-note').textContent=t};
   try{
-   const btn=$('[data-ep="import"]');btn.disabled=true;
+   for(const btn of $$('[data-ep="import"],[data-ep="clear"]'))btn.disabled=true;
    let bad=0;
    const picked=[...files];
-   if(picked.length>7){info('一次最多选 7 份 ETS 原卷。');return}
-   const {readVolume}=await import('./ets-reader.js?v=2');
+   if(picked.length>14){info('一次最多选 7 份原卷与 7 个原音 ZIP。');return}
    for(const [i,file] of picked.entries()){
     info(`正在读取 ${i+1} / ${picked.length}…`);
     try{
+     if(/\.zip$/i.test(file.name)||file.type==='application/zip'){
+      const {openAudio}=await import('./ets-media.js?v=1');
+      const {volume,tracks}=await openAudio(file);
+      audio.set(volume,tracks);
+      continue;
+     }
+     const {readVolume}=await import('./ets-reader.js?v=3');
      const pairs=await readVolume(file,entries);
      for(const [id,data] of pairs)loaded.set(id,data);
     }catch(err){
@@ -374,13 +384,14 @@ const OfficialPractice=(()=>{
      if(!/Unsupported (edition|size)/.test(err.message))throw err;
     }
    }
-   info(bad?`${bad} 份未识别，请从本页「原题」下载未修改的 PDF。`:
+   info(bad?`${bad} 份未识别，请选择 ETS 原版 PDF 或未解压的原音 ZIP。`:
     target&&!loaded.has(target.id)?'载入了其他卷，请选择本篇对应的文件或返回目录。':'');
   }catch{
    info('读取失败。请使用新版浏览器打开网站，重试或对照原卷使用答题卡。');
   }finally{
    loading=false;
-   if($('.ep-exercise')&&round&&!round.checked){
+   if($('.es-root')&&!$('.es-study'))page(currentTabs);
+   else if($('.ep-exercise')&&round&&!round.checked){
     if(mcMode())choiceView();else draw();
     if(message&&loaded.has(round.entry.id))toast(message);
     else if(loaded.has(round.entry.id))$('.ep-input')?.focus({preventScroll:true});
@@ -396,8 +407,8 @@ const OfficialPractice=(()=>{
   const target=e.target.closest('[data-ep]');
   if(!target||target.disabled)return;
   const [action,arg]=target.dataset.ep.split(':');
-  if(action==='import'){message='';$('#ep-files').click();return}
-  if(action==='clear'&&!loading){loaded.clear();message='';directory(currentTabs);return}
+  if(action==='import'&&!loading){message='';$('#ep-files').click();return}
+  if(action==='clear'&&!loading){loaded.clear();audio.clear();message='';page(currentTabs);return}
   if(!round)return;
   if(action==='submit')check();
   if(action==='next')goNext();
